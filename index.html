@@ -768,7 +768,7 @@
         </div>
 
         <!-- 3. TITHE.LY APP -->
-        <div class="give-card give-card-green">
+        <div class="give-card give-card-green" id="btnOpenTithelyModal" style="cursor: pointer;" role="button" tabindex="0">
           <div class="give-card-header">
             <div class="give-card-title">
               <h3>TITHE.LY APP</h3>
@@ -776,8 +776,11 @@
             <div class="give-card-icon"><i class="fa-solid fa-mobile-retro"></i></div>
           </div>
           <p class="give-card-desc">
-            Download <strong>Tithe.ly</strong> from your app store.
+            Download <strong>Tithe.ly</strong> from your app store and give securely.
           </p>
+          <a href="javascript:void(0)" class="link-green-guide">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> View Tithe.ly Guide &rarr;
+          </a>
         </div>
       </div>
 
@@ -835,11 +838,45 @@
             </div>
           </div>
 
-          <div class="contact-item">
+          <div class="contact-item contact-item-bus">
             <div class="contact-icon"><i class="fa-solid fa-bus"></i></div>
-            <div>
+            <div style="width: 100%;">
               <h4>Transportation & Parking</h4>
               <p>Free on-site parking available. Accessible via Arriva Bus routes 13, 17, and Middlesbrough Train Station (10 mins walk).</p>
+
+              <!-- Sunday Service Bus Times -->
+              <div class="bus-schedule-card">
+                <div class="bus-schedule-header">
+                  <i class="fa-solid fa-clock"></i>
+                  <span>Sunday Service Free Bus Shuttle Pick-Up Times</span>
+                </div>
+                <ul class="bus-times-list">
+                  <li>
+                    <span class="bus-location"><i class="fa-solid fa-location-dot"></i> Bowesfield Primary School, Stockton</span>
+                    <span class="bus-time-badge">9:20 AM</span>
+                  </li>
+                  <li>
+                    <span class="bus-location"><i class="fa-solid fa-location-dot"></i> Borough Road (Estone bus stop & TU bus stop)</span>
+                    <span class="bus-time-badge">9:25 AM</span>
+                  </li>
+                  <li>
+                    <span class="bus-location"><i class="fa-solid fa-location-dot"></i> North Ormesby Road (Working Men's Club)</span>
+                    <span class="bus-time-badge">9:30 AM & 9:45 AM</span>
+                  </li>
+                  <li>
+                    <span class="bus-location"><i class="fa-solid fa-location-dot"></i> Stockton - High Street, Stand B</span>
+                    <span class="bus-time-badge">9:30 AM</span>
+                  </li>
+                  <li>
+                    <span class="bus-location"><i class="fa-solid fa-location-dot"></i> Thornaby, St Paul's / Sun Garden bus stop</span>
+                    <span class="bus-time-badge">9:30 AM</span>
+                  </li>
+                  <li>
+                    <span class="bus-location"><i class="fa-solid fa-location-dot"></i> Linthorpe Road (Abdul's shop)</span>
+                    <span class="bus-time-badge">9:45 AM</span>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
@@ -881,6 +918,10 @@
             </div>
 
             <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+            <div class="form-db-badge">
+              <i class="fa-solid fa-shield-halved"></i> <span>256-Bit Encrypted • Saved to Database First</span>
+              <button type="button" id="btnOpenAdminMessages" class="btn-admin-link" title="View Database Messages"><i class="fa-solid fa-database"></i> View Admin Inbox</button>
+            </div>
           </form>
         </div>
       </div>
@@ -1088,6 +1129,146 @@
         </div>
         <button type="submit" class="btn btn-primary btn-block">Publish Praise Report</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Tithe.ly App Guide Modal -->
+  <div class="modal-backdrop" id="tithelyModal">
+    <div class="modal-card modal-card-tithely">
+      <button class="modal-close btnCloseModal">&times;</button>
+      
+      <div class="tithely-modal-header text-center">
+        <div class="tithely-logo-badge">
+          <img src="images/tithe/tithe_logo.jpg" alt="Tithe.ly Logo" class="tithely-logo-img">
+        </div>
+        <h3 class="tithely-title">Tithe.ly App Giving Guide</h3>
+        <p class="tithely-subtitle">Follow these 6 simple steps to give to <strong>WCI Middlesbrough</strong> via the Tithe.ly App</p>
+      </div>
+
+      <div class="tithely-modal-body">
+        <div class="tithely-steps-container">
+          
+          <!-- Step 1 -->
+          <div class="tithely-step-card">
+            <div class="tithely-step-num">1</div>
+            <div class="tithely-step-content">
+              <h4>Get Ready</h4>
+              <p>
+                <a href="https://get.tithe.ly/give-download-app" target="_blank" rel="noopener" class="tithely-download-btn">
+                  <i class="fa-solid fa-download"></i> Click to Download the Tithe.ly App
+                </a>
+              </p>
+              <p style="margin-top: 4px;">Then create an account or sign in.</p>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="tithely-step-card">
+            <div class="tithely-step-num">2</div>
+            <div class="tithely-step-content">
+              <h4>Find Our Church</h4>
+              <p>
+                Search <strong class="highlight-search-term">WCI Middlesbrough</strong> 
+                <button type="button" class="btn-copy-term" id="btnCopyChurchName" title="Copy church name">
+                  <i class="fa-regular fa-copy"></i> Copy
+                </button>
+              </p>
+              <div class="tithely-tip-box">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>The heading may say <strong>WCI DARTFORD</strong>; check that <strong>WCI Middlesbrough</strong> appears underneath.</span>
+              </div>
+              <div class="tithely-img-preview">
+                <img src="images/tithe/tithe_search.jpg" alt="Search WCI Middlesbrough in Tithe.ly">
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="tithely-step-card">
+            <div class="tithely-step-num">3</div>
+            <div class="tithely-step-content">
+              <h4>Start Your Gift</h4>
+              <p>Tap <strong class="tithely-highlight-text">Give Now</strong>.</p>
+              <div class="tithely-img-preview">
+                <img src="images/tithe/tithe_give_now.jpg" alt="Tap Give Now">
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="tithely-step-card">
+            <div class="tithely-step-num">4</div>
+            <div class="tithely-step-content">
+              <h4>Choose Your Amount</h4>
+              <p>Enter your amount &rarr; Continue to <strong>Gift Details</strong>.</p>
+              <div class="tithely-img-preview">
+                <img src="images/tithe/tithe_amount.jpg" alt="Enter Amount">
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="tithely-step-card">
+            <div class="tithely-step-num">5</div>
+            <div class="tithely-step-content">
+              <h4>Complete the Details</h4>
+              <ul class="tithely-details-list">
+                <li><strong>Fund:</strong> Offering, Tithe, Shiloh Sacrifice, etc.</li>
+                <li><strong>Frequency:</strong> One Time, unless you want repeat giving.</li>
+                <li><strong>Payment Method:</strong> Your debit card.</li>
+                <li><strong>Address:</strong> Add or check your details.</li>
+              </ul>
+              <div class="tithely-img-preview">
+                <img src="images/tithe/tithe_details.jpg" alt="Complete Gift Details">
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 6 -->
+          <div class="tithely-step-card">
+            <div class="tithely-step-num">6</div>
+            <div class="tithely-step-content">
+              <h4>Check and Give</h4>
+              <ul class="tithely-check-list">
+                <li>Review everything.</li>
+                <li>Tap <strong>Give with your chosen amount</strong> and wait for confirmation.</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Help Footer -->
+        <div class="tithely-help-footer">
+          <i class="fa-solid fa-hand-shake-angle"></i>
+          <p><strong>Unsure or need help?</strong> Speak to one of the church workers or ushers for assistance.</p>
+        </div>
+
+        <div class="tithely-action-btn-wrap text-center">
+          <a href="https://get.tithe.ly/give-download-app" target="_blank" rel="noopener" class="btn btn-primary btn-block tithely-full-btn">
+            <i class="fa-solid fa-mobile-screen"></i> Download / Open Tithe.ly App
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Admin Database Messages Modal -->
+  <div class="modal-backdrop" id="adminMessagesModal">
+    <div class="modal-card modal-card-admin">
+      <button class="modal-close btnCloseModal">&times;</button>
+      
+      <div class="admin-modal-header text-center">
+        <i class="fa-solid fa-database modal-icon-red"></i>
+        <h3>Saved Contact Messages (SQLite Database)</h3>
+        <p>Real-time database entries stored from "Send Us a Message" form submissions</p>
+      </div>
+
+      <div class="admin-modal-body">
+        <div id="adminMessagesContainer" class="admin-messages-list">
+          <div class="text-center" style="padding: 30px;"><i class="fa-solid fa-spinner fa-spin"></i> Loading messages from database...</div>
+        </div>
+      </div>
     </div>
   </div>
 

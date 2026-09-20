@@ -542,6 +542,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const prayerModal = document.getElementById('prayerModal');
   const givingModal = document.getElementById('givingModal');
   const testimonyModal = document.getElementById('testimonyModal');
+  const tithelyModal = document.getElementById('tithelyModal');
 
   function openModal(modal) {
     if (modal) modal.classList.add('active');
@@ -560,6 +561,27 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnGivingNav')?.addEventListener('click', () => openModal(givingModal));
   document.getElementById('btnOpenGivingModal')?.addEventListener('click', () => openModal(givingModal));
   document.getElementById('btnOpenGivingModalMain')?.addEventListener('click', () => openModal(givingModal));
+  document.getElementById('btnOpenTithelyModal')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    openModal(tithelyModal);
+  });
+
+  document.querySelectorAll('.link-green-guide').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal(tithelyModal);
+    });
+  });
+
+  document.getElementById('btnCopyChurchName')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    navigator.clipboard.writeText('WCI Middlesbrough').then(() => {
+      showToast('Copied "WCI Middlesbrough" to clipboard!');
+    }).catch(() => {
+      showToast('Search term: WCI Middlesbrough');
+    });
+  });
   
   document.getElementById('btnSubmitTestimony')?.addEventListener('click', () => openModal(testimonyModal));
   document.getElementById('btnWatchLiveHero')?.addEventListener('click', () => {
@@ -619,11 +641,109 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Praise God! Your testimony has been submitted for review.');
   });
 
-  document.getElementById('contactForm')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    showToast('Thank you for contacting Winners Chapel Middlesbrough. We will respond promptly.');
-    e.target.reset();
+  const adminMessagesModal = document.getElementById('adminMessagesModal');
+
+  document.getElementById('btnOpenAdminMessages')?.addEventListener('click', async () => {
+    openModal(adminMessagesModal);
+    const container = document.getElementById('adminMessagesContainer');
+    if (!container) return;
+
+    container.innerHTML = `<div class="text-center" style="padding: 24px;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching messages from database...</div>`;
+
+    try {
+      const res = await fetch('/api/contact/messages');
+      const data = await res.json();
+
+      if (res.ok && data.success && data.messages.length > 0) {
+        container.innerHTML = data.messages.map(msg => `
+          <div class="admin-msg-card">
+            <div class="admin-msg-header">
+              <span class="admin-msg-id">Message #${msg.id}</span>
+              <span class="admin-msg-date"><i class="fa-regular fa-clock"></i> ${new Date(msg.created_at).toLocaleString()}</span>
+            </div>
+            <div class="admin-msg-body">
+              <h4>${escapeHtml(msg.name)}</h4>
+              <p class="admin-msg-meta">
+                <span><i class="fa-regular fa-envelope"></i> ${escapeHtml(msg.email)}</span>
+                ${msg.phone ? `<span><i class="fa-solid fa-phone"></i> ${escapeHtml(msg.phone)}</span>` : ''}
+              </p>
+              <div class="admin-msg-tag"><i class="fa-solid fa-tag"></i> ${escapeHtml(msg.inquiry_type)}</div>
+              <div class="admin-msg-content">${escapeHtml(msg.message).replace(/\n/g, '<br>')}</div>
+            </div>
+          </div>
+        `).join('');
+      } else if (res.ok && data.success && data.messages.length === 0) {
+        container.innerHTML = `<div class="text-center" style="padding: 30px; color: #888;"><i class="fa-solid fa-inbox" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i> No contact messages found in the database yet.</div>`;
+      } else {
+        container.innerHTML = `<div class="text-center" style="padding: 24px; color: #ff6b6b;">Failed to load messages: ${data.message || 'Server error'}</div>`;
+      }
+    } catch (err) {
+      console.error('Error fetching admin messages:', err);
+      container.innerHTML = `<div class="text-center" style="padding: 24px; color: #ff6b6b;">Connection error fetching database records.</div>`;
+    }
   });
+
+  // Contact Form Submission (Save to DB first, then Nodemailer)
+  const contactForm = document.getElementById('contactForm');
+  contactForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const submitBtn = contactForm.querySelector('button[type="submit"]');
+    const originalBtnHTML = submitBtn ? submitBtn.innerHTML : 'Send Message';
+
+    const name = document.getElementById('cName')?.value;
+    const email = document.getElementById('cEmail')?.value;
+    const phone = document.getElementById('cPhone')?.value;
+    const inquiry_type = document.getElementById('cSubject')?.value;
+    const message = document.getElementById('cMessage')?.value;
+
+    if (!name || !email || !inquiry_type || !message) {
+      showToast('Please complete all required fields.');
+      return;
+    }
+
+    try {
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving to Database...';
+      }
+
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name, email, phone, inquiry_type, message })
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        showToast(`Message #${data.id} saved to database & sent successfully!`);
+        contactForm.reset();
+      } else {
+        showToast(data.message || 'Error submitting message. Please try again.');
+      }
+    } catch (err) {
+      console.error('Fetch error on contact submission:', err);
+      showToast('Server connection error. Please try again later.');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHTML;
+      }
+    }
+  });
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
 
   // --- 11. Toast Helper ---
   function showToast(message) {
@@ -639,3 +759,4 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 });
+
