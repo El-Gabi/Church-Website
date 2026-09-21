@@ -2752,5 +2752,365 @@ img {
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+/* ==========================================================================
+   RESPONSIVE ADAPTABILITY MASTER SUITE
+   Ensures 100% fluid, pixel-perfect layout across Mobile (320px-480px),
+   Phablet/Large Phone (480px-768px), iPad/Tablet (768px-1024px),
+   Laptop (1024px-1366px), & Ultra-wide Desktops (1400px+)
+   ========================================================================== */
+
+/* Universal Layout Shield */
+html, body {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden !important;
+}
+
+img, iframe, video, svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* 1. Laptop / Mid-size Desktop Adjustments (1024px to 1366px) */
+@media screen and (max-width: 1366px) {
+  .container {
+    padding: 0 24px;
+  }
+  .nav-menu {
+    gap: 14px;
+  }
+  .nav-link {
+    font-size: 0.85rem;
+  }
+  .hero-title {
+    font-size: clamp(2.4rem, 4vw, 3.5rem);
+  }
+}
+
+/* 2. iPad Pro / Tablet Landscape / Small Laptops (992px to 1199px) */
+@media screen and (max-width: 1199px) {
+  .nav-actions .btn {
+    padding: 8px 14px;
+    font-size: 0.82rem;
+  }
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .stream-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .giving-box {
+    grid-template-columns: 1fr;
+    padding: 30px;
+  }
+  .giving-side-card {
+    display: none;
+  }
+}
+
+/* 3. iPad / Tablet Portrait & Mobile Devices (< 992px) */
+@media screen and (max-width: 992px) {
+  .nav-menu {
+    position: fixed;
+    top: 70px;
+    left: 0;
+    width: 100%;
+    max-height: calc(100vh - 70px);
+    overflow-y: auto;
+    background: #0A0A0E;
+    flex-direction: column;
+    padding: 24px 20px;
+    gap: 16px;
+    transform: translateY(-150%);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    border-bottom: 2px solid var(--primary-red);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.95);
+    z-index: 9999;
+  }
+
+  .nav-menu.active {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .nav-link {
+    font-size: 1.05rem;
+    padding: 12px 16px;
+    width: 100%;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mobile-toggle {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--radius-sm);
+    color: #FFFFFF;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+
+  .hero-title {
+    font-size: clamp(2.0rem, 5vw, 3.0rem);
+    line-height: 1.22;
+  }
+
+  .section-padding {
+    padding: 60px 0;
+  }
+
+  .countdown-card {
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
+    padding: 28px 20px;
+  }
+
+  .countdown-clock {
+    justify-content: center;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+  }
+
+  .notebook-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 4. Small Tablets & Phones (< 768px) */
+@media screen and (max-width: 768px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .announcement-bar {
+    padding: 10px 0;
+  }
+
+  .announcement-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+  }
+
+  .announcement-timer {
+    font-size: 0.78rem;
+  }
+
+  .brand-logo {
+    gap: 8px;
+  }
+
+  .logo-img {
+    height: 38px;
+  }
+
+  .brand-title {
+    font-size: 0.88rem;
+  }
+
+  .brand-sub {
+    font-size: 0.68rem;
+  }
+
+  .nav-actions {
+    gap: 8px;
+  }
+
+  .nav-actions .btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .hero-section {
+    padding-top: 90px;
+    padding-bottom: 50px;
+    min-height: auto;
+  }
+
+  .hero-badge {
+    font-size: 0.78rem;
+    padding: 6px 14px;
+  }
+
+  .hero-title {
+    font-size: clamp(1.75rem, 6vw, 2.4rem);
+    line-height: 1.25;
+  }
+
+  .hero-subtitle {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .hero-buttons .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .stat-item {
+    padding: 14px;
+  }
+
+  .section-title {
+    font-size: 1.85rem;
+  }
+
+  .section-desc {
+    font-size: 0.95rem;
+  }
+
+  .form-row, .notebook-inputs {
+    grid-template-columns: 1fr;
+  }
+
+  .services-grid, .testimonies-grid, .wsf-grid, .ways-to-give-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    text-align: center;
+  }
+
+  .footer-col h4 {
+    justify-content: center;
+  }
+
+  .modal-card, .modal-card-tithely, .modal-card-admin {
+    width: 95%;
+    max-width: 100%;
+    max-height: 90vh;
+    padding: 24px 16px;
+    border-radius: 12px;
+  }
+
+  .tithely-modal-body, .admin-modal-body {
+    padding-right: 2px;
+  }
+
+  .tithely-step-card {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .bus-times-list li {
+    padding: 8px 10px;
+  }
+}
+
+/* 5. Extra Small Mobile Devices (< 480px) */
+@media screen and (max-width: 480px) {
+  .container {
+    padding: 0 12px;
+  }
+
+  .section-padding {
+    padding: 45px 0;
+  }
+
+  .section-title {
+    font-size: 1.6rem;
+  }
+
+  .sub-heading {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+  }
+
+  .countdown-clock {
+    gap: 4px;
+  }
+
+  .clock-unit {
+    min-width: 52px;
+    padding: 8px 6px;
+  }
+
+  .clock-unit .number {
+    font-size: 1.35rem;
+  }
+
+  .clock-unit .label {
+    font-size: 0.65rem;
+  }
+
+  .clock-colon {
+    display: none;
+  }
+
+  .bus-times-list li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .bus-time-badge {
+    align-self: flex-start;
+  }
+
+  .giving-debit-notice {
+    flex-direction: column;
+    text-align: center;
+    padding: 16px 12px;
+  }
+
+  .modal-close {
+    top: 10px;
+    right: 12px;
+    font-size: 1.5rem;
+  }
+
+  .tithely-img-preview {
+    max-width: 100%;
+  }
+
+  .form-db-badge {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+
 
 
