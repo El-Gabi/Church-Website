@@ -3111,6 +3111,186 @@ img, iframe, video, svg {
   }
 }
 
+/* Text To Give Guide Modal Styling */
+.modal-card-textgive {
+  max-width: 620px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: #14151B;
+  border: 1px solid rgba(251, 192, 45, 0.4);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(251, 192, 45, 0.15);
+  padding: 30px 24px 24px;
+}
+
+.textgive-modal-header {
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.textgive-icon-badge {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FBC02D 0%, #F57F17 100%);
+  color: #111115;
+  font-size: 1.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(251, 192, 45, 0.3);
+}
+
+.textgive-title {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin-bottom: 4px;
+}
+
+.textgive-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.textgive-modal-body {
+  overflow-y: auto;
+  padding-right: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.textgive-section {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.textgive-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: #FBC02D;
+}
+
+.textgive-section-header i {
+  font-size: 1.2rem;
+}
+
+.textgive-section-header h4 {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.textgive-steps-list {
+  padding-left: 20px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.textgive-steps-list li {
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.textgive-highlight {
+  color: #FBC02D;
+  background: rgba(251, 192, 45, 0.15);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.textgive-phone {
+  color: #FFFFFF;
+  letter-spacing: 0.5px;
+}
+
+.textgive-text {
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.textgive-example-box {
+  background: rgba(0, 0, 0, 0.3);
+  border-left: 3px solid #FBC02D;
+  padding: 12px 14px;
+  border-radius: 6px;
+}
+
+.example-chip {
+  font-size: 0.95rem;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.example-chip i {
+  color: #FBC02D;
+}
+
+.example-note {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.textgive-notice-box {
+  background: rgba(200, 16, 46, 0.12);
+  border: 1px dashed rgba(200, 16, 46, 0.4);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notice-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: #FFFFFF;
+}
+
+.notice-item i {
+  color: var(--primary-red-light);
+  font-size: 1rem;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.textgive-cta-wrap {
+  margin-top: 8px;
+}
+
+.textgive-sms-btn {
+  background: linear-gradient(135deg, #FBC02D 0%, #F57F17 100%) !important;
+  color: #111115 !important;
+  font-weight: 800 !important;
+  border: none !important;
+  box-shadow: 0 4px 15px rgba(251, 192, 45, 0.3) !important;
+}
+
+.textgive-sms-btn:hover {
+  box-shadow: 0 6px 20px rgba(251, 192, 45, 0.5) !important;
+  transform: translateY(-2px);
+}
+
+
 
 
 

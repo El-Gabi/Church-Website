@@ -558,6 +558,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const givingModal = document.getElementById('givingModal');
   const testimonyModal = document.getElementById('testimonyModal');
   const tithelyModal = document.getElementById('tithelyModal');
+  const textToGiveModal = document.getElementById('textToGiveModal');
 
   function openModal(modal) {
     if (modal) modal.classList.add('active');
@@ -580,6 +581,10 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
     openModal(tithelyModal);
   });
+  document.getElementById('btnOpenTextToGiveModal')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    openModal(textToGiveModal);
+  });
 
   document.querySelectorAll('.link-green-guide').forEach(link => {
     link.addEventListener('click', (e) => {
@@ -589,12 +594,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  document.querySelectorAll('.link-text-guide').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal(textToGiveModal);
+    });
+  });
+
   document.getElementById('btnCopyChurchName')?.addEventListener('click', (e) => {
     e.stopPropagation();
     navigator.clipboard.writeText('WCI Middlesbrough').then(() => {
       showToast('Copied "WCI Middlesbrough" to clipboard!');
     }).catch(() => {
       showToast('Search term: WCI Middlesbrough');
+    });
+  });
+
+  document.getElementById('btnCopyTextNumber')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    navigator.clipboard.writeText('07828589258').then(() => {
+      showToast('Copied "07828589258" to clipboard!');
+    }).catch(() => {
+      showToast('SMS Number: 07828 589258');
     });
   });
   

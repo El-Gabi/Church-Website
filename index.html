@@ -754,7 +754,7 @@
         </div>
 
         <!-- 2. BY TEXT -->
-        <div class="give-card give-card-yellow">
+        <div class="give-card give-card-yellow" id="btnOpenTextToGiveModal" style="cursor: pointer;" role="button" tabindex="0">
           <div class="give-card-header">
             <div class="give-card-title">
               <h3>BY TEXT</h3>
@@ -764,7 +764,7 @@
           <p class="give-card-desc">
             To start giving, text <strong>GIVE</strong> to <strong>07828589258</strong>
           </p>
-          <a href="#giving" class="link-red">&gt; Text to give guide</a>
+          <a href="javascript:void(0)" class="link-red link-text-guide">&gt; Text to give guide</a>
         </div>
 
         <!-- 3. TITHE.LY APP -->
@@ -1253,7 +1253,80 @@
     </div>
   </div>
 
-  <!-- Modal 6: Admin Database Messages Modal -->
+  <!-- Modal 6: Text To Give Guide Modal -->
+  <div class="modal-backdrop" id="textToGiveModal">
+    <div class="modal-card modal-card-textgive">
+      <button class="modal-close btnCloseModal">&times;</button>
+      
+      <div class="textgive-modal-header text-center">
+        <div class="textgive-icon-badge">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+        </div>
+        <h3 class="textgive-title">Text to Give Guide</h3>
+        <p class="textgive-subtitle">Quick & Secure SMS Giving to <strong>Winners Chapel International Middlesbrough</strong></p>
+      </div>
+
+      <div class="textgive-modal-body">
+        
+        <!-- Section 1: First Time? -->
+        <div class="textgive-section">
+          <div class="textgive-section-header">
+            <i class="fa-solid fa-user-plus"></i>
+            <h4>First time?</h4>
+          </div>
+          <ol class="textgive-steps-list">
+            <li>
+              <span>Text <strong class="textgive-highlight">GIVE</strong> to <strong class="textgive-phone">07828 589258</strong></span>
+              <button type="button" class="btn-copy-term" id="btnCopyTextNumber" title="Copy SMS number">
+                <i class="fa-regular fa-copy"></i> Copy
+              </button>
+            </li>
+            <li>Open the reply link. Check the church name (<strong>WCI Middlesbrough</strong>) and register your debit card.</li>
+            <li>Wait for confirmation, then save the number in your phone.</li>
+          </ol>
+        </div>
+
+        <!-- Section 2: Giving Again? -->
+        <div class="textgive-section">
+          <div class="textgive-section-header">
+            <i class="fa-solid fa-rotate"></i>
+            <h4>Giving again?</h4>
+          </div>
+          <p class="textgive-text">Text your amount and giving type to the same number (<strong>07828 589258</strong>).</p>
+          <div class="textgive-example-box">
+            <div class="example-chip"><i class="fa-solid fa-comment-sms"></i> <strong>5 Offering</strong> = a £5 offering</div>
+            <p class="example-note">Choose your own amount (e.g. <em>10 Tithe</em>, <em>20 Offering</em>, <em>50 Shiloh</em>).</p>
+          </div>
+        </div>
+
+        <!-- Section 3: Notice & Help Rules -->
+        <div class="textgive-notice-box">
+          <div class="notice-item">
+            <i class="fa-solid fa-credit-card"></i>
+            <span>Paid by <strong>debit card</strong>, not your phone bill.</span>
+          </div>
+          <div class="notice-item">
+            <i class="fa-solid fa-sim-card"></i>
+            <span>Standard text charges apply.</span>
+          </div>
+          <div class="notice-item">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Text "<strong>options</strong>" for help menu.</span>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div class="textgive-cta-wrap text-center">
+          <a href="sms:07828589258?body=GIVE" class="btn btn-primary btn-block textgive-sms-btn">
+            <i class="fa-solid fa-paper-plane"></i> Text GIVE to 07828 589258 Now
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Admin Database Messages Modal -->
   <div class="modal-backdrop" id="adminMessagesModal">
     <div class="modal-card modal-card-admin">
       <button class="modal-close btnCloseModal">&times;</button>
