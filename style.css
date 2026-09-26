@@ -1285,7 +1285,7 @@ img {
   padding: 28px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   transition: transform var(--transition-fast);
 }
 
@@ -1298,7 +1298,7 @@ img {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .testimony-avatar {
@@ -1335,7 +1335,7 @@ img {
   color: var(--text-secondary);
   font-size: 0.95rem;
   font-style: italic;
-  margin-top: 4px;
+  margin-top: 0;
   margin-bottom: 20px;
   line-height: 1.5;
 }
@@ -1347,6 +1347,7 @@ img {
   color: var(--text-muted);
   border-top: 1px solid rgba(255,255,255,0.05);
   padding-top: 14px;
+  margin-top: auto;
 }
 
 .praise {
@@ -2109,7 +2110,7 @@ img {
   color: #111115;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   box-shadow: 0 8px 25px rgba(0,0,0,0.15);
   transition: transform var(--transition-fast);
 }
@@ -2169,6 +2170,7 @@ img {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  margin-top: auto;
 }
 
 .link-red {
