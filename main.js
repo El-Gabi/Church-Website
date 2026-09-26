@@ -82,6 +82,54 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // --- Hero Animated Paragraph Slide Push Controller ---
+  const tickerTrack = document.getElementById('tickerTrack');
+  const tickerSlides = document.querySelectorAll('.ticker-slide');
+  const tickerDots = document.querySelectorAll('.ticker-dot');
+  let currentTickerIndex = 0;
+  let tickerTimer = null;
+
+  function goToTickerSlide(index) {
+    if (!tickerTrack || !tickerSlides.length) return;
+    currentTickerIndex = index;
+    tickerTrack.style.transform = `translateX(-${currentTickerIndex * 100}%)`;
+
+    tickerDots.forEach((dot, idx) => {
+      dot.classList.toggle('active', idx === currentTickerIndex);
+    });
+  }
+
+  function nextTickerSlide() {
+    let nextIndex = (currentTickerIndex + 1) % tickerSlides.length;
+    goToTickerSlide(nextIndex);
+  }
+
+  function startTickerTimer() {
+    stopTickerTimer();
+    tickerTimer = setInterval(nextTickerSlide, 4500);
+  }
+
+  function stopTickerTimer() {
+    if (tickerTimer) clearInterval(tickerTimer);
+  }
+
+  if (tickerSlides.length) {
+    startTickerTimer();
+
+    const tickerWrapper = document.getElementById('heroTickerWrapper');
+    if (tickerWrapper) {
+      tickerWrapper.addEventListener('mouseenter', stopTickerTimer);
+      tickerWrapper.addEventListener('mouseleave', startTickerTimer);
+    }
+
+    tickerDots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        goToTickerSlide(idx);
+        startTickerTimer();
+      });
+    });
+  }
+
   // --- Mobile Hamburger Navigation System ---
   const mobileToggle = document.getElementById('mobileToggle');
   const navMenu = document.getElementById('navMenu');
