@@ -572,13 +572,14 @@ img {
 
 .stat-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
 }
 
 .stat-item i {
   font-size: 1.6rem;
   color: var(--primary-red-light);
+  margin-top: 2px;
 }
 
 .stat-item strong {
@@ -750,7 +751,7 @@ img {
   color: #FFFFFF;
   margin-bottom: 4px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
 }
 
@@ -789,7 +790,7 @@ img {
   font-size: 0.9rem;
   margin-bottom: 6px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
 }
 
@@ -819,12 +820,13 @@ img {
   color: var(--text-secondary);
   margin-bottom: 8px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
 }
 
 .service-features i {
   color: var(--primary-red-light);
+  margin-top: 3px;
 }
 
 /* About Section */
@@ -837,7 +839,7 @@ img {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 60px;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .about-image-wrapper {
@@ -918,7 +920,7 @@ img {
   border-left: 5px solid var(--primary-red);
   box-shadow: 0 15px 30px rgba(0,0,0,0.2);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
 }
 
@@ -1294,7 +1296,7 @@ img {
 
 .testimony-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
   margin-bottom: 16px;
 }
@@ -1629,13 +1631,13 @@ img {
   margin-bottom: 16px;
   font-family: var(--font-heading);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
 }
 
 .bank-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   padding: 8px 0;
   border-bottom: 1px solid rgba(255,255,255,0.05);
@@ -1813,7 +1815,7 @@ img {
   margin-bottom: 20px;
   min-height: 28px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .footer-col ul li {
@@ -2016,7 +2018,7 @@ img {
 
 .social-btn {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -2036,6 +2038,7 @@ img {
   width: 20px;
   text-align: center;
   flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .social-btn:hover {
@@ -2058,7 +2061,7 @@ img {
   padding: 20px 24px;
   margin: 30px 0 40px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
   box-shadow: 0 4px 20px rgba(200, 16, 46, 0.2);
 }
@@ -2067,6 +2070,7 @@ img {
   font-size: 2rem;
   color: var(--primary-red-light);
   flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .giving-debit-notice strong {
@@ -2127,7 +2131,7 @@ img {
 
 .give-card-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   margin-bottom: 16px;
 }
@@ -2190,7 +2194,7 @@ img {
   color: var(--accent-gold);
   margin-bottom: 12px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
 }
 
@@ -2305,6 +2309,7 @@ img {
 
 .tithely-step-card {
   display: flex;
+  align-items: flex-start;
   gap: 16px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -2491,7 +2496,7 @@ img {
   border-radius: var(--radius-md);
   padding: 14px 18px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
   margin-top: 12px;
   margin-bottom: 18px;
@@ -2501,6 +2506,7 @@ img {
   font-size: 1.5rem;
   color: #2ecc71;
   flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .tithely-help-footer p {
@@ -2553,7 +2559,7 @@ img {
 
 .bus-schedule-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   font-family: var(--font-heading);
   font-size: 0.95rem;
@@ -2566,6 +2572,7 @@ img {
 
 .bus-schedule-header i {
   color: var(--accent-gold);
+  margin-top: 2px;
 }
 
 .bus-times-list {
@@ -2579,7 +2586,7 @@ img {
 
 .bus-times-list li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   padding: 8px 12px;
@@ -2598,7 +2605,7 @@ img {
 .bus-location {
   color: #FFFFFF;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   font-weight: 500;
 }
@@ -2607,6 +2614,7 @@ img {
   color: var(--primary-red-light);
   font-size: 0.85rem;
   flex-shrink: 0;
+  margin-top: 3px;
 }
 
 .bus-time-badge {
@@ -2624,7 +2632,7 @@ img {
 .form-db-badge {
   margin-top: 14px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -2700,7 +2708,7 @@ img {
 
 .admin-msg-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   margin-bottom: 10px;
   font-size: 0.8rem;
@@ -3172,7 +3180,7 @@ img, iframe, video, svg {
 
 .textgive-section-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   margin-bottom: 12px;
   color: #FBC02D;
@@ -3180,6 +3188,7 @@ img, iframe, video, svg {
 
 .textgive-section-header i {
   font-size: 1.2rem;
+  margin-top: 2px;
 }
 
 .textgive-section-header h4 {
@@ -3232,13 +3241,14 @@ img, iframe, video, svg {
   font-size: 0.95rem;
   color: #FFFFFF;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   margin-bottom: 6px;
 }
 
 .example-chip i {
   color: #FBC02D;
+  margin-top: 2px;
 }
 
 .example-note {
@@ -3259,7 +3269,7 @@ img, iframe, video, svg {
 
 .notice-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   font-size: 0.88rem;
   color: #FFFFFF;
@@ -3271,6 +3281,7 @@ img, iframe, video, svg {
   width: 18px;
   text-align: center;
   flex-shrink: 0;
+  margin-top: 3px;
 }
 
 .textgive-cta-wrap {
