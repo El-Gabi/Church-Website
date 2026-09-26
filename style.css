@@ -294,7 +294,7 @@ img {
 .navbar .container {
   max-width: 100% !important;
   width: 100% !important;
-  padding: 0 50px !important;
+  padding: 0 30px !important;
 }
 
 .nav-container {
@@ -303,7 +303,7 @@ img {
   justify-content: space-between;
   width: 100%;
   white-space: nowrap;
-  gap: 50px;
+  gap: 20px;
 }
 
 .brand-logo {
@@ -313,7 +313,7 @@ img {
   text-decoration: none;
   flex-shrink: 0 !important;
   min-width: max-content;
-  margin-right: 50px !important;
+  margin-right: 20px !important;
 }
 
 .logo-text {
@@ -358,11 +358,11 @@ img {
 .nav-menu {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   flex-wrap: nowrap;
   flex-shrink: 0;
   margin-left: auto;
-  margin-right: 10px;
+  margin-right: 16px;
 }
 
 .nav-link {
