@@ -1157,7 +1157,7 @@
       <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <p>&copy; 2026 Winners Chapel International Middlesbrough. Living Faith Church Worldwide. All rights reserved.</p>
         <a href="#" id="btnOpenStaffPortal" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.85rem; transition: color 0.3s;">
-          <i class="fa-solid fa-shield-halved"></i> Staff Portal (MFA)
+          <i class="fa-solid fa-shield-halved"></i> Staff Portal
         </a>
       </div>
     </div>
@@ -1532,12 +1532,12 @@
     <div class="modal-card modal-card-admin" style="max-width: 750px;">
       <button class="modal-close btnCloseModal">&times;</button>
 
-      <!-- Staff Auth Section (Login & MFA) -->
+      <!-- Staff Auth Section (Login) -->
       <div id="staffAuthSection">
         <div class="admin-modal-header text-center">
           <i class="fa-solid fa-shield-halved modal-icon-red" style="font-size: 2.5rem; color: #8b0000; margin-bottom: 10px;"></i>
           <h3>Church Staff Portal</h3>
-          <p>MFA-Protected Access to Supabase Submissions (Contact, Welcome, Praise Reports)</p>
+          <p>Protected Access to Supabase Submissions (Contact, Welcome, Praise Reports)</p>
         </div>
 
         <form id="staffLoginForm" style="padding: 20px;">
@@ -1548,11 +1548,6 @@
           <div class="form-group">
             <label><i class="fa-solid fa-lock"></i> Password</label>
             <input type="password" id="staffPassword" placeholder="••••••••" required>
-          </div>
-          <div class="form-group">
-            <label><i class="fa-solid fa-key"></i> MFA Authenticator Code <span style="font-size: 0.8rem; color: #777; font-weight: normal;">(Optional — Leave blank if not set up)</span></label>
-            <input type="text" id="staffMfaCode" placeholder="123456 (Leave blank if not enrolled)" maxlength="6" pattern="[0-9]{6}">
-            <small style="color: #666; display: block; margin-top: 4px;">Log in directly with Email & Password, or enter your 6-digit code if TOTP is paired.</small>
           </div>
           <div id="staffAuthError" style="display: none; color: #d9534f; margin-bottom: 15px; font-weight: 500;"></div>
           <button type="submit" class="btn btn-primary btn-block">
@@ -1574,12 +1569,11 @@
         </div>
 
         <div style="padding: 15px 0;">
-          <!-- Submissions & Setup Tab Selector -->
+          <!-- Submissions Tab Selector -->
           <div class="media-tabs" style="margin-bottom: 15px; display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" class="media-tab staff-tab active" data-tab="contact">Contact Messages</button>
             <button type="button" class="media-tab staff-tab" data-tab="welcome">Welcome Cards</button>
             <button type="button" class="media-tab staff-tab" data-tab="praise">Praise Reports</button>
-            <button type="button" class="media-tab staff-tab" data-tab="mfa" style="margin-left: auto; background: #fff3e0; color: #e65100; border: 1px solid #ffe0b2;"><i class="fa-solid fa-qrcode"></i> MFA Setup / QR Code</button>
           </div>
 
           <div id="staffSubmissionsContainer" class="admin-messages-list">
