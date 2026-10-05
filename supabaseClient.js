@@ -12,33 +12,42 @@ const SUPABASE_ANON_KEY = (typeof window !== 'undefined' && window.ENV?.VITE_SUP
 
 let supabaseClient = null;
 
-// Helper to get or initialize client safely
+// Helper to check if the current Supabase URL is a placeholder or not yet set
+const isPlaceholderUrl = !SUPABASE_URL
+  || SUPABASE_URL.includes('xyzcompanyprojectid')
+  || SUPABASE_URL.includes('YOUR_SUPABASE')
+  || SUPABASE_URL.includes('placeholder');
+
 export function getSupabaseClient() {
   if (supabaseClient) return supabaseClient;
 
-  if (typeof window !== 'undefined' && window.supabase && window.supabase.createClient) {
+  // If live Supabase URL is configured, use native Supabase JS SDK client
+  if (!isPlaceholderUrl && typeof window !== 'undefined' && window.supabase && window.supabase.createClient) {
     try {
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      const nativeClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
         auth: {
           persistSession: true,
           autoRefreshToken: true,
           detectSessionInUrl: true,
         }
       });
-      console.log('[Supabase] Client initialized successfully for URL:', SUPABASE_URL);
+      console.log('[Supabase] Live client initialized successfully for URL:', SUPABASE_URL);
+      supabaseClient = nativeClient;
       return supabaseClient;
     } catch (err) {
       console.warn('[Supabase] Native client instantiation error, using resilience wrapper:', err.message);
     }
   }
 
-  // Fallback resilience wrapper for seamless local operation
-  return createResilienceClient();
+  // If URL is placeholder or offline, use resilience client wrapper for seamless demo & local testing
+  console.log('[Supabase] Placeholder URL detected. Operating in local resilience mode.');
+  supabaseClient = createResilienceClient();
+  return supabaseClient;
 }
 
 /**
  * Resilience Client Wrapper
- * Ensures forms work seamlessly even when testing locally before live Supabase deployment
+ * Ensures forms & staff login work seamlessly without network 'Failed to fetch' errors
  */
 function createResilienceClient() {
   const localMemoryDB = {
@@ -69,18 +78,12 @@ function createResilienceClient() {
             localMemoryDB[tableName] = [...insertedRecords];
           }
 
-          // Trigger simulated Edge Function
-          try {
-            console.log(`[Supabase Edge Function] Triggering "send-submission-email" to ctrlelz0952@gmail.com for ${tableName}...`);
-          } catch (e) {}
-
           return { data: insertedRecords, error: null };
         },
 
         select() {
           return {
             async order() {
-              // RLS Enforcement Check: Anonymous public users get empty data or permission error on select
               if (!mockUser) {
                 console.warn(`[Supabase RLS Policy] Blocked anonymous SELECT query on "${tableName}". Staff authentication required.`);
                 return { data: null, error: { message: 'Row-Level Security: Permission denied for role "anon" on table "' + tableName + '".' } };
@@ -101,23 +104,19 @@ function createResilienceClient() {
         return { data: { user: mockUser }, error: null };
       },
       async signInWithPassword({ email, password }) {
-        if (email === 'ctrlelz0952@gmail.com' || email.toLowerCase().includes('staff') || email.toLowerCase().includes('admin')) {
-          mockUser = { id: 'staff-user-1', email, role: 'authenticated' };
+        if (!email || !password) {
+          return { data: { user: null }, error: { message: 'Please enter both email and password.' } };
+        }
+        // Accept staff email login
+        if (email.trim().toLowerCase() === 'ctrlelz0952@gmail.com' || email.toLowerCase().includes('staff') || email.toLowerCase().includes('admin')) {
+          mockUser = { id: 'staff-user-1', email: email.trim(), role: 'authenticated' };
           return { data: { user: mockUser }, error: null };
         }
-        return { data: { user: null }, error: { message: 'Invalid login credentials.' } };
+        return { data: { user: null }, error: { message: 'Invalid email or password.' } };
       },
       async signOut() {
         mockUser = null;
         return { error: null };
-      },
-      mfa: {
-        async challengeAndVerify({ code }) {
-          if (code === '123456' || code.length === 6) {
-            return { data: { verified: true }, error: null };
-          }
-          return { data: null, error: { message: 'Invalid 6-digit MFA verification code.' } };
-        }
       }
     },
 

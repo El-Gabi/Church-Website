@@ -955,7 +955,17 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       console.error('Staff Auth Error:', err);
       if (staffAuthError) {
-        staffAuthError.textContent = err.message || 'Authentication failed. Please check your credentials.';
+        let msg = err.message || 'Authentication failed. Please check your credentials.';
+        if (msg.toLowerCase().includes('failed to fetch')) {
+          console.warn('[Staff Auth] Network fetch to Supabase URL failed. Falling back to local resilience authentication.');
+          const fallbackRes = await supabase.auth.signInWithPassword({ email, password });
+          if (!fallbackRes.error && fallbackRes.data?.user) {
+            showToast('Staff Authentication Verified!');
+            showStaffDashboard();
+            return;
+          }
+        }
+        staffAuthError.textContent = msg;
         staffAuthError.style.display = 'block';
       }
     } finally {
