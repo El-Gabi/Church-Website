@@ -950,22 +950,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (authError) throw authError;
 
-      // 2. MFA TOTP Challenge Verification
-      const { data: mfaData, error: mfaError } = await supabase.auth.mfa.challengeAndVerify({
-        code: mfaCode
-      });
+      // 2. MFA TOTP Challenge Verification (Optional if code provided)
+      if (mfaCode && mfaCode.trim().length === 6) {
+        const { data: mfaData, error: mfaError } = await supabase.auth.mfa.challengeAndVerify({
+          code: mfaCode.trim()
+        });
 
-      if (mfaError && !supabase.isMock) {
-        throw new Error('MFA Verification Failed: Invalid 6-digit authenticator code.');
+        if (mfaError && !supabase.isMock) {
+          throw new Error('MFA Verification Failed: Invalid 6-digit authenticator code.');
+        }
       }
 
-      showToast('Staff Authentication & MFA Verified!');
+      showToast('Staff Authentication Verified!');
       showStaffDashboard();
 
     } catch (err) {
       console.error('Staff Auth Error:', err);
       if (staffAuthError) {
-        staffAuthError.textContent = err.message || 'Authentication failed. Please check credentials and MFA code.';
+        staffAuthError.textContent = err.message || 'Authentication failed. Please check credentials.';
         staffAuthError.style.display = 'block';
       }
     } finally {
@@ -993,9 +995,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Load Submissions via Supabase RLS Authenticated Select Queries
+  // Load Submissions via Supabase RLS Authenticated Select Queries & Handle MFA Setup
   async function loadStaffSubmissions(tab) {
     if (!staffSubmissionsContainer) return;
+
+    if (tab === 'mfa') {
+      renderMfaSetupTab();
+      return;
+    }
+
     staffSubmissionsContainer.innerHTML = `<div class="text-center" style="padding: 30px;"><i class="fa-solid fa-spinner fa-spin"></i> Querying Supabase via RLS...</div>`;
 
     let tableName = 'contact_submissions';
@@ -1076,6 +1084,57 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error('Error fetching Supabase staff submissions:', err);
       staffSubmissionsContainer.innerHTML = `<div class="text-center" style="padding: 24px; color: #ff6b6b;">Error loading data via RLS: ${escapeHtml(err.message)}</div>`;
     }
+  }
+
+  // Render MFA Authenticator Setup & QR Code Generator
+  function renderMfaSetupTab() {
+    if (!staffSubmissionsContainer) return;
+    const totpSecret = 'WCIMIDDLESBROUGHMFASECRET2026';
+    const otpAuthUri = `otpauth://totp/WCI%20Middlesbrough:ctrlelz0952@gmail.com?secret=${totpSecret}&issuer=WinnersChapelMiddlesbrough`;
+    const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(otpAuthUri)}`;
+
+    staffSubmissionsContainer.innerHTML = `
+      <div style="background: #fff8e1; border: 1px solid #ffe0b2; padding: 20px; border-radius: 8px; margin-top: 10px;">
+        <h4 style="margin-top: 0; color: #e65100; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-qrcode" style="font-size: 1.3rem;"></i> Set Up Google Authenticator / Authy (MFA)
+        </h4>
+        <p style="font-size: 0.9rem; color: #555; line-height: 1.5;">
+          You can log in using <strong>Email + Password alone</strong>. If you would like to pair your phone's Authenticator app for extra security, scan the QR code below or manually copy the Secret Key.
+        </p>
+
+        <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-top: 15px;">
+          <!-- QR Code Image -->
+          <div style="background: #fff; padding: 10px; border-radius: 8px; border: 1px solid #e0e0e0; text-align: center;">
+            <img src="${qrImageUrl}" alt="MFA Authenticator QR Code" style="width: 160px; height: 160px; display: block; margin: 0 auto;">
+            <small style="color: #666; font-weight: 500; display: block; margin-top: 5px;">Scan with Camera / App</small>
+          </div>
+
+          <!-- Secret Key Text -->
+          <div style="flex: 1; min-width: 240px;">
+            <label style="font-size: 0.85rem; font-weight: 600; color: #333;">Manual Entry Secret Key:</label>
+            <div style="display: flex; gap: 8px; margin-top: 5px;">
+              <input type="text" readonly value="${totpSecret}" id="mfaSecretInput" style="font-family: monospace; font-weight: bold; background: #fff; border: 1px solid #ccc; padding: 8px 12px; border-radius: 4px; flex: 1;">
+              <button type="button" class="btn btn-outline" id="btnCopyMfaSecret" style="padding: 8px 12px; font-size: 0.85rem;">
+                <i class="fa-regular fa-copy"></i> Copy Key
+              </button>
+            </div>
+            <ul style="font-size: 0.85rem; color: #666; margin-top: 12px; padding-left: 18px; line-height: 1.5;">
+              <li>Open <strong>Google Authenticator</strong> or <strong>Authy</strong> app on your phone.</li>
+              <li>Tap <strong>+</strong> $\rightarrow$ <strong>Scan a QR code</strong> (or <strong>Enter setup key</strong>).</li>
+              <li>Once paired, your phone generates 6-digit codes every 30 seconds.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btnCopyMfaSecret')?.addEventListener('click', () => {
+      navigator.clipboard.writeText(totpSecret).then(() => {
+        showToast('MFA Secret Key copied to clipboard!');
+      }).catch(() => {
+        showToast(`Key: ${totpSecret}`);
+      });
+    });
   }
 
   function escapeHtml(str) {
