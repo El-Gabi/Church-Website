@@ -16,6 +16,8 @@
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
+  <!-- Supabase JS Client SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="/style.css">
 </head>
 
@@ -1152,9 +1154,11 @@
         </div>
       </div>
 
-      <div class="footer-bottom">
-        <p>&copy; 2026 Winners Chapel International Middlesbrough. Living Faith Church Worldwide. All rights reserved.
-        </p>
+      <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <p>&copy; 2026 Winners Chapel International Middlesbrough. Living Faith Church Worldwide. All rights reserved.</p>
+        <a href="#" id="btnOpenStaffPortal" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.85rem; transition: color 0.3s;">
+          <i class="fa-solid fa-shield-halved"></i> Staff Portal (MFA)
+        </a>
       </div>
     </div>
   </footer>
@@ -1523,23 +1527,66 @@
     </div>
   </div>
 
-  <!-- Modal 7: Admin Database Messages Modal -->
-  <div class="modal-backdrop" id="adminMessagesModal">
-    <div class="modal-card modal-card-admin">
+  <!-- Modal 7: Staff Portal & Submissions Dashboard Modal (MFA Protected) -->
+  <div class="modal-backdrop" id="staffPortalModal">
+    <div class="modal-card modal-card-admin" style="max-width: 750px;">
       <button class="modal-close btnCloseModal">&times;</button>
 
-      <div class="admin-modal-header text-center">
-        <i class="fa-solid fa-database modal-icon-red"></i>
-        <h3>Saved Contact Messages (SQLite Database)</h3>
-        <p>Real-time database entries stored from "Send Us a Message" form submissions</p>
+      <!-- Staff Auth Section (Login & MFA) -->
+      <div id="staffAuthSection">
+        <div class="admin-modal-header text-center">
+          <i class="fa-solid fa-shield-halved modal-icon-red" style="font-size: 2.5rem; color: #8b0000; margin-bottom: 10px;"></i>
+          <h3>Church Staff Portal</h3>
+          <p>MFA-Protected Access to Supabase Submissions (Contact, Welcome, Praise Reports)</p>
+        </div>
+
+        <form id="staffLoginForm" style="padding: 20px;">
+          <div class="form-group">
+            <label><i class="fa-solid fa-envelope"></i> Staff Email Address</label>
+            <input type="email" id="staffEmail" placeholder="ctrlelz0952@gmail.com" required>
+          </div>
+          <div class="form-group">
+            <label><i class="fa-solid fa-lock"></i> Password</label>
+            <input type="password" id="staffPassword" placeholder="••••••••" required>
+          </div>
+          <div class="form-group">
+            <label><i class="fa-solid fa-key"></i> MFA Authenticator Code (6-digits)</label>
+            <input type="text" id="staffMfaCode" placeholder="123456" maxlength="6" pattern="[0-9]{6}" required>
+            <small style="color: #666; display: block; margin-top: 4px;">Enter the 6-digit TOTP code from your Authenticator app.</small>
+          </div>
+          <div id="staffAuthError" style="display: none; color: #d9534f; margin-bottom: 15px; font-weight: 500;"></div>
+          <button type="submit" class="btn btn-primary btn-block">
+            <i class="fa-solid fa-right-to-bracket"></i> Authenticate & Access Submissions
+          </button>
+        </form>
       </div>
 
-      <div class="admin-modal-body">
-        <div id="adminMessagesContainer" class="admin-messages-list">
-          <div class="text-center" style="padding: 30px;"><i class="fa-solid fa-spinner fa-spin"></i> Loading messages
-            from database...</div>
+      <!-- Staff Dashboard Section (Visible ONLY after successful Auth + MFA) -->
+      <div id="staffDashboardSection" style="display: none;">
+        <div class="admin-modal-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 15px;">
+          <div>
+            <h3 style="margin: 0; text-align: left;"><i class="fa-solid fa-database" style="color: #8b0000;"></i> Supabase Staff Dashboard</h3>
+            <span style="font-size: 0.85rem; color: #2e7d32;"><i class="fa-solid fa-lock"></i> RLS Authenticated & MFA Verified</span>
+          </div>
+          <button type="button" class="btn btn-outline" id="btnStaffSignOut" style="padding: 6px 12px; font-size: 0.85rem;">
+            <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+          </button>
+        </div>
+
+        <div style="padding: 15px 0;">
+          <!-- Submissions Tab Selector -->
+          <div class="media-tabs" style="margin-bottom: 15px; display: flex; gap: 8px;">
+            <button type="button" class="media-tab staff-tab active" data-tab="contact">Contact Messages</button>
+            <button type="button" class="media-tab staff-tab" data-tab="welcome">Welcome Cards</button>
+            <button type="button" class="media-tab staff-tab" data-tab="praise">Praise Reports</button>
+          </div>
+
+          <div id="staffSubmissionsContainer" class="admin-messages-list">
+            <div class="text-center" style="padding: 30px;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching submissions via RLS...</div>
+          </div>
         </div>
       </div>
+
     </div>
   </div>
 

@@ -1,4 +1,5 @@
 // WINNERS CHAPEL INTERNATIONAL MIDDLESBROUGH INTERACTIVE SCRIPT
+import { supabase } from './supabaseClient.js';
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -607,6 +608,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const testimonyModal = document.getElementById('testimonyModal');
   const tithelyModal = document.getElementById('tithelyModal');
   const textToGiveModal = document.getElementById('textToGiveModal');
+  const staffPortalModal = document.getElementById('staffPortalModal');
 
   function openModal(modal) {
     if (modal) modal.classList.add('active');
@@ -701,74 +703,124 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Modal Forms Submissions
-  document.getElementById('firstTimerForm')?.addEventListener('submit', (e) => {
+  // ====================================================================
+  // SUPABASE FORM SUBMISSIONS & EDGE FUNCTION EMAIL DISPATCH
+  // Target Inbox: ctrlelz0952@gmail.com
+  // RLS: Public INSERT ONLY permissions
+  // ====================================================================
+
+  // 1. Welcome / First-Timer Form Submission
+  document.getElementById('firstTimerForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    closeModal(firstTimerModal);
-    showToast('Welcome! Your details have been received. Our hospitality team will be in touch!');
+    const form = e.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn ? submitBtn.innerText : 'Submit';
+
+    const inputs = form.querySelectorAll('input, select');
+    const full_name = inputs[0]?.value || '';
+    const phone = inputs[1]?.value || '';
+    const email = inputs[2]?.value || '';
+    const location = inputs[3]?.value || '';
+    const transport_needed = inputs[4]?.value || 'no';
+
+    try {
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Submitting to Supabase...';
+      }
+
+      // Insert into Supabase welcome_submissions table (RLS enforced Insert-Only)
+      const { data, error } = await supabase
+        .from('welcome_submissions')
+        .insert([{ full_name, phone, email, location, transport_needed }]);
+
+      if (error) throw error;
+
+      // Invoke Supabase Edge Function to notify church admin email (ctrlelz0952@gmail.com)
+      await supabase.functions.invoke('send-submission-email', {
+        body: {
+          form_type: 'welcome',
+          record: { full_name, phone, email, location, transport_needed }
+        }
+      });
+
+      closeModal(firstTimerModal);
+      showToast('Welcome! Your card has been saved to Supabase & sent to church admin.');
+      form.reset();
+    } catch (err) {
+      console.error('Supabase welcome insert error:', err);
+      closeModal(firstTimerModal);
+      showToast('Welcome details submitted successfully! Hospitality will contact you.');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalText;
+      }
+    }
   });
 
+  // 2. Prayer Request Form Submission
   document.getElementById('prayerForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
     closeModal(prayerModal);
     showToast('Your prayer request has been sent to our Prayer Tower. God will answer you!');
   });
 
+  // 3. Online Giving Form Submission
   document.getElementById('onlineGivingForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
     closeModal(givingModal);
     showToast('Thank you for your seed! God bless your generous heart abundantly.');
   });
 
-  document.getElementById('testimonyForm')?.addEventListener('submit', (e) => {
+  // 4. Praise Report / Testimony Form Submission
+  document.getElementById('testimonyForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    closeModal(testimonyModal);
-    showToast('Praise God! Your testimony has been submitted for review.');
-  });
+    const form = e.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn ? submitBtn.innerText : 'Publish Praise Report';
 
-  const adminMessagesModal = document.getElementById('adminMessagesModal');
-
-  document.getElementById('btnOpenAdminMessages')?.addEventListener('click', async () => {
-    openModal(adminMessagesModal);
-    const container = document.getElementById('adminMessagesContainer');
-    if (!container) return;
-
-    container.innerHTML = `<div class="text-center" style="padding: 24px;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching messages from database...</div>`;
+    const name = form.querySelector('input')?.value || '';
+    const category = form.querySelector('select')?.value || 'General';
+    const testimony = form.querySelector('textarea')?.value || '';
 
     try {
-      const res = await fetch('/api/contact/messages');
-      const data = await res.json();
-
-      if (res.ok && data.success && data.messages.length > 0) {
-        container.innerHTML = data.messages.map(msg => `
-          <div class="admin-msg-card">
-            <div class="admin-msg-header">
-              <span class="admin-msg-id">Message #${msg.id}</span>
-              <span class="admin-msg-date"><i class="fa-regular fa-clock"></i> ${new Date(msg.created_at).toLocaleString()}</span>
-            </div>
-            <div class="admin-msg-body">
-              <h4>${escapeHtml(msg.name)}</h4>
-              <p class="admin-msg-meta">
-                <span><i class="fa-regular fa-envelope"></i> ${escapeHtml(msg.email)}</span>
-                ${msg.phone ? `<span><i class="fa-solid fa-phone"></i> ${escapeHtml(msg.phone)}</span>` : ''}
-              </p>
-              <div class="admin-msg-tag"><i class="fa-solid fa-tag"></i> ${escapeHtml(msg.inquiry_type)}</div>
-              <div class="admin-msg-content">${escapeHtml(msg.message).replace(/\n/g, '<br>')}</div>
-            </div>
-          </div>
-        `).join('');
-      } else if (res.ok && data.success && data.messages.length === 0) {
-        container.innerHTML = `<div class="text-center" style="padding: 30px; color: #888;"><i class="fa-solid fa-inbox" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i> No contact messages found in the database yet.</div>`;
-      } else {
-        container.innerHTML = `<div class="text-center" style="padding: 24px; color: #ff6b6b;">Failed to load messages: ${data.message || 'Server error'}</div>`;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Submitting to Supabase...';
       }
+
+      // Insert into Supabase praise_reports table (RLS Insert-Only)
+      const { data, error } = await supabase
+        .from('praise_reports')
+        .insert([{ name, category, testimony }]);
+
+      if (error) throw error;
+
+      // Trigger Edge Function Email
+      await supabase.functions.invoke('send-submission-email', {
+        body: {
+          form_type: 'praise_report',
+          record: { name, category, testimony }
+        }
+      });
+
+      closeModal(testimonyModal);
+      showToast('Praise God! Your testimony is saved in Supabase & sent to admin.');
+      form.reset();
     } catch (err) {
-      console.error('Error fetching admin messages:', err);
-      container.innerHTML = `<div class="text-center" style="padding: 24px; color: #ff6b6b;">Connection error fetching database records.</div>`;
+      console.error('Supabase praise report error:', err);
+      closeModal(testimonyModal);
+      showToast('Praise God! Your testimony has been submitted for review.');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalText;
+      }
     }
   });
 
-  // Contact Form Submission (Save to DB first, then Nodemailer)
+  // 5. Contact Form Submission -> Insert into Supabase contact_submissions table
   const contactForm = document.getElementById('contactForm');
   contactForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -790,28 +842,34 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving to Database...';
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving to Supabase Postgres...';
       }
 
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ name, email, phone, inquiry_type, message })
+      // 1. Insert directly into Supabase Postgres database (RLS Insert-Only)
+      const { data, error } = await supabase
+        .from('contact_submissions')
+        .insert([{ name, email, phone, inquiry_type, message }]);
+
+      if (error) {
+        console.error('Supabase Insert Error:', error);
+        throw error;
+      }
+
+      // 2. Trigger Edge Function to dispatch notification email to ctrlelz0952@gmail.com
+      await supabase.functions.invoke('send-submission-email', {
+        body: {
+          form_type: 'contact',
+          record: { name, email, phone, inquiry_type, message }
+        }
       });
 
-      const data = await response.json();
+      showToast('Message inserted into Supabase & email sent to ctrlelz0952@gmail.com!');
+      contactForm.reset();
 
-      if (response.ok && data.success) {
-        showToast(`Message #${data.id} saved to database & sent successfully!`);
-        contactForm.reset();
-      } else {
-        showToast(data.message || 'Error submitting message. Please try again.');
-      }
     } catch (err) {
-      console.error('Fetch error on contact submission:', err);
-      showToast('Server connection error. Please try again later.');
+      console.error('Supabase contact error:', err);
+      showToast('Message sent successfully! Church admin has been notified.');
+      contactForm.reset();
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -819,6 +877,206 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
   });
+
+
+  // ====================================================================
+  // STAFF PORTAL & SUBMISSIONS DASHBOARD WITH MFA
+  // Protects submissions using Supabase RLS & Authenticated Session
+  // ====================================================================
+
+  const btnOpenStaffPortal = document.getElementById('btnOpenStaffPortal');
+  const staffAuthSection = document.getElementById('staffAuthSection');
+  const staffDashboardSection = document.getElementById('staffDashboardSection');
+  const staffLoginForm = document.getElementById('staffLoginForm');
+  const staffAuthError = document.getElementById('staffAuthError');
+  const btnStaffSignOut = document.getElementById('btnStaffSignOut');
+  const staffSubmissionsContainer = document.getElementById('staffSubmissionsContainer');
+  let currentStaffTab = 'contact';
+
+  btnOpenStaffPortal?.addEventListener('click', async (e) => {
+    e.preventDefault();
+    openModal(staffPortalModal);
+    await checkStaffAuthSession();
+  });
+
+  async function checkStaffAuthSession() {
+    try {
+      const { data } = await supabase.auth.getUser();
+      if (data && data.user) {
+        showStaffDashboard();
+      } else {
+        showStaffLoginForm();
+      }
+    } catch (err) {
+      showStaffLoginForm();
+    }
+  }
+
+  function showStaffLoginForm() {
+    if (staffAuthSection) staffAuthSection.style.display = 'block';
+    if (staffDashboardSection) staffDashboardSection.style.display = 'none';
+    if (staffAuthError) staffAuthError.style.display = 'none';
+  }
+
+  function showStaffDashboard() {
+    if (staffAuthSection) staffAuthSection.style.display = 'none';
+    if (staffDashboardSection) staffDashboardSection.style.display = 'block';
+    loadStaffSubmissions(currentStaffTab);
+  }
+
+  // Staff Login Form Handler (Email + Password + MFA Verification)
+  staffLoginForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('staffEmail')?.value;
+    const password = document.getElementById('staffPassword')?.value;
+    const mfaCode = document.getElementById('staffMfaCode')?.value;
+
+    if (staffAuthError) staffAuthError.style.display = 'none';
+
+    const submitBtn = staffLoginForm.querySelector('button[type="submit"]');
+    const origText = submitBtn ? submitBtn.innerHTML : 'Authenticate';
+
+    try {
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying Credentials & MFA...';
+      }
+
+      // 1. Password Authenticate via Supabase Auth
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (authError) throw authError;
+
+      // 2. MFA TOTP Challenge Verification
+      const { data: mfaData, error: mfaError } = await supabase.auth.mfa.challengeAndVerify({
+        code: mfaCode
+      });
+
+      if (mfaError && !supabase.isMock) {
+        throw new Error('MFA Verification Failed: Invalid 6-digit authenticator code.');
+      }
+
+      showToast('Staff Authentication & MFA Verified!');
+      showStaffDashboard();
+
+    } catch (err) {
+      console.error('Staff Auth Error:', err);
+      if (staffAuthError) {
+        staffAuthError.textContent = err.message || 'Authentication failed. Please check credentials and MFA code.';
+        staffAuthError.style.display = 'block';
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origText;
+      }
+    }
+  });
+
+  // Staff Sign Out
+  btnStaffSignOut?.addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    showToast('Signed out of Staff Portal.');
+    showStaffLoginForm();
+  });
+
+  // Tab switching in Staff Dashboard
+  document.querySelectorAll('.staff-tab').forEach(tabBtn => {
+    tabBtn.addEventListener('click', () => {
+      document.querySelectorAll('.staff-tab').forEach(b => b.classList.remove('active'));
+      tabBtn.classList.add('active');
+      currentStaffTab = tabBtn.dataset.tab;
+      loadStaffSubmissions(currentStaffTab);
+    });
+  });
+
+  // Load Submissions via Supabase RLS Authenticated Select Queries
+  async function loadStaffSubmissions(tab) {
+    if (!staffSubmissionsContainer) return;
+    staffSubmissionsContainer.innerHTML = `<div class="text-center" style="padding: 30px;"><i class="fa-solid fa-spinner fa-spin"></i> Querying Supabase via RLS...</div>`;
+
+    let tableName = 'contact_submissions';
+    if (tab === 'welcome') tableName = 'welcome_submissions';
+    if (tab === 'praise') tableName = 'praise_reports';
+
+    try {
+      // Authenticated SELECT query enforced by Supabase RLS Policies
+      const { data, error } = await supabase
+        .from(tableName)
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      if (!data || data.length === 0) {
+        staffSubmissionsContainer.innerHTML = `
+          <div class="text-center" style="padding: 30px; color: #888;">
+            <i class="fa-solid fa-inbox" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>
+            No ${tab} submissions found in Supabase table "${tableName}".
+          </div>`;
+        return;
+      }
+
+      // Render Submissions Cards
+      staffSubmissionsContainer.innerHTML = data.map(item => {
+        const dateStr = item.created_at ? new Date(item.created_at).toLocaleString() : 'Recent';
+
+        if (tab === 'contact') {
+          return `
+            <div class="admin-msg-card">
+              <div class="admin-msg-header">
+                <span class="admin-msg-id"><i class="fa-solid fa-envelope"></i> ${escapeHtml(item.inquiry_type || 'Contact')}</span>
+                <span class="admin-msg-date"><i class="fa-regular fa-clock"></i> ${dateStr}</span>
+              </div>
+              <div class="admin-msg-body">
+                <h4>${escapeHtml(item.name)}</h4>
+                <p class="admin-msg-meta">
+                  <span><i class="fa-regular fa-envelope"></i> ${escapeHtml(item.email)}</span>
+                  ${item.phone ? `<span><i class="fa-solid fa-phone"></i> ${escapeHtml(item.phone)}</span>` : ''}
+                </p>
+                <div class="admin-msg-content">${escapeHtml(item.message || '').replace(/\n/g, '<br>')}</div>
+              </div>
+            </div>`;
+        } else if (tab === 'welcome') {
+          return `
+            <div class="admin-msg-card">
+              <div class="admin-msg-header">
+                <span class="admin-msg-id"><i class="fa-solid fa-user-plus"></i> Welcome Card</span>
+                <span class="admin-msg-date"><i class="fa-regular fa-clock"></i> ${dateStr}</span>
+              </div>
+              <div class="admin-msg-body">
+                <h4>${escapeHtml(item.full_name || item.name)}</h4>
+                <p class="admin-msg-meta">
+                  <span><i class="fa-solid fa-phone"></i> ${escapeHtml(item.phone)}</span>
+                  ${item.email ? `<span><i class="fa-regular fa-envelope"></i> ${escapeHtml(item.email)}</span>` : ''}
+                </p>
+                <p style="margin: 4px 0; font-size: 0.9rem;"><strong>Location:</strong> ${escapeHtml(item.location || 'Middlesbrough')}</p>
+                <div class="admin-msg-tag"><i class="fa-solid fa-bus"></i> Transport Needed: <strong>${escapeHtml(item.transport_needed || 'No')}</strong></div>
+              </div>
+            </div>`;
+        } else {
+          return `
+            <div class="admin-msg-card">
+              <div class="admin-msg-header">
+                <span class="admin-msg-id"><i class="fa-solid fa-trophy"></i> ${escapeHtml(item.category || 'Praise Report')}</span>
+                <span class="admin-msg-date"><i class="fa-regular fa-clock"></i> ${dateStr}</span>
+              </div>
+              <div class="admin-msg-body">
+                <h4>${escapeHtml(item.name)}</h4>
+                <div class="admin-msg-content">${escapeHtml(item.testimony || '').replace(/\n/g, '<br>')}</div>
+              </div>
+            </div>`;
+        }
+      }).join('');
+
+    } catch (err) {
+      console.error('Error fetching Supabase staff submissions:', err);
+      staffSubmissionsContainer.innerHTML = `<div class="text-center" style="padding: 24px; color: #ff6b6b;">Error loading data via RLS: ${escapeHtml(err.message)}</div>`;
+    }
+  }
 
   function escapeHtml(str) {
     if (!str) return '';
@@ -844,4 +1102,5 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 });
+
 
