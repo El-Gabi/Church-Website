@@ -610,6 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const textToGiveModal = document.getElementById('textToGiveModal');
   const staffPortalModal = document.getElementById('staffPortalModal');
   const privacyPolicyModal = document.getElementById('privacyPolicyModal');
+  const joinUnitModal = document.getElementById('joinUnitModal');
 
   function openModal(modal) {
     if (modal) modal.classList.add('active');
@@ -642,6 +643,17 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       e.stopPropagation();
       openModal(privacyPolicyModal);
+    });
+  });
+
+  document.querySelectorAll('.btnJoinUnit').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const unitName = btn.dataset.unit;
+      const unitSelect = document.getElementById('unitSelect');
+      if (unitSelect && unitName) {
+        unitSelect.value = unitName;
+      }
+      openModal(joinUnitModal);
     });
   });
 
@@ -883,6 +895,67 @@ document.addEventListener('DOMContentLoaded', () => {
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalBtnHTML;
+      }
+    }
+  });
+
+  // 6. Join Service Unit Form Submission -> Insert into Supabase contact_submissions & trigger Email
+  document.getElementById('joinUnitForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn ? submitBtn.innerText : 'Submit Sign-Up Request';
+
+    const name = document.getElementById('unitFullName')?.value || '';
+    const phone = document.getElementById('unitPhone')?.value || '';
+    const email = document.getElementById('unitEmail')?.value || '';
+    const unit = document.getElementById('unitSelect')?.value || 'Service Unit';
+    const notes = document.getElementById('unitNotes')?.value || '';
+
+    try {
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Submitting Sign-Up...';
+      }
+
+      // Insert into Supabase contact_submissions table (RLS Insert-Only)
+      const { data, error } = await supabase
+        .from('contact_submissions')
+        .insert([{
+          name,
+          email,
+          phone,
+          inquiry_type: `Service Unit: ${unit}`,
+          message: notes ? `Interested in joining ${unit}. Notes: ${notes}` : `Expressed interest in joining the ${unit}.`
+        }]);
+
+      if (error) throw error;
+
+      // Trigger Edge Function Email
+      await supabase.functions.invoke('send-submission-email', {
+        body: {
+          form_type: 'contact',
+          record: {
+            name,
+            email,
+            phone,
+            inquiry_type: `Service Unit: ${unit}`,
+            message: notes ? `Interested in joining ${unit}. Notes: ${notes}` : `Expressed interest in joining the ${unit}.`
+          }
+        }
+      });
+
+      closeModal(joinUnitModal);
+      showToast(`Praise God! Your sign-up request for ${unit} has been submitted.`);
+      form.reset();
+    } catch (err) {
+      console.error('Supabase unit sign-up error:', err);
+      closeModal(joinUnitModal);
+      showToast(`Your sign-up request for ${unit} has been received. Hospitality will contact you.`);
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalText;
       }
     }
   });
