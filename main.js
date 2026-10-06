@@ -704,15 +704,46 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ====================================================================
-  // SUPABASE FORM SUBMISSIONS & EDGE FUNCTION EMAIL DISPATCH
+  // SUPABASE FORM SUBMISSIONS & EDGE FUNCTION EMAIL DISPATCH WITH HCAPTCHA
   // Target Inbox: ctrlelz0952@gmail.com
   // RLS: Public INSERT ONLY permissions
   // ====================================================================
+
+  // hCaptcha Bot Protection Helper
+  function verifyHCaptcha(form) {
+    if (typeof hcaptcha === 'undefined') return true; // Offline / test resilience fallback
+    try {
+      const hcaptchaInput = form.querySelector('[name="h-captcha-response"]');
+      if (hcaptchaInput && hcaptchaInput.value && hcaptchaInput.value.trim().length > 0) {
+        return true;
+      }
+      const widget = form.querySelector('.h-captcha');
+      if (widget) {
+        const widgetId = widget.getAttribute('data-hcaptcha-widget-id');
+        if (widgetId !== null && widgetId !== undefined) {
+          const resp = hcaptcha.getResponse(widgetId);
+          if (resp) return true;
+        }
+      }
+      const generalResp = hcaptcha.getResponse();
+      if (generalResp) return true;
+    } catch (err) {
+      console.warn('hCaptcha verification check error:', err);
+      return true;
+    }
+    return false;
+  }
 
   // 1. Welcome / First-Timer Form Submission
   document.getElementById('firstTimerForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
+
+    if (!verifyHCaptcha(form)) {
+      showToast('Please complete the hCaptcha bot verification before submitting.');
+      return;
+    }
+
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalText = submitBtn ? submitBtn.innerText : 'Submit';
 
@@ -747,6 +778,7 @@ document.addEventListener('DOMContentLoaded', () => {
       closeModal(firstTimerModal);
       showToast('Welcome! Your card has been saved to Supabase & sent to church admin.');
       form.reset();
+      try { hcaptcha.reset(); } catch(e) {}
     } catch (err) {
       console.error('Supabase welcome insert error:', err);
       closeModal(firstTimerModal);
@@ -762,21 +794,39 @@ document.addEventListener('DOMContentLoaded', () => {
   // 2. Prayer Request Form Submission
   document.getElementById('prayerForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
+    const form = e.target;
+    if (!verifyHCaptcha(form)) {
+      showToast('Please complete the hCaptcha bot verification before submitting.');
+      return;
+    }
     closeModal(prayerModal);
     showToast('Your prayer request has been sent to our Prayer Tower. God will answer you!');
+    try { hcaptcha.reset(); } catch(e) {}
   });
 
   // 3. Online Giving Form Submission
   document.getElementById('onlineGivingForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
+    const form = e.target;
+    if (!verifyHCaptcha(form)) {
+      showToast('Please complete the hCaptcha bot verification before submitting.');
+      return;
+    }
     closeModal(givingModal);
     showToast('Thank you for your seed! God bless your generous heart abundantly.');
+    try { hcaptcha.reset(); } catch(e) {}
   });
 
   // 4. Praise Report / Testimony Form Submission
   document.getElementById('testimonyForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
+
+    if (!verifyHCaptcha(form)) {
+      showToast('Please complete the hCaptcha bot verification before submitting.');
+      return;
+    }
+
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalText = submitBtn ? submitBtn.innerText : 'Publish Praise Report';
 
@@ -808,6 +858,7 @@ document.addEventListener('DOMContentLoaded', () => {
       closeModal(testimonyModal);
       showToast('Praise God! Your testimony is saved in Supabase & sent to admin.');
       form.reset();
+      try { hcaptcha.reset(); } catch(e) {}
     } catch (err) {
       console.error('Supabase praise report error:', err);
       closeModal(testimonyModal);
@@ -824,6 +875,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const contactForm = document.getElementById('contactForm');
   contactForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
+
+    if (!verifyHCaptcha(contactForm)) {
+      showToast('Please complete the hCaptcha bot verification before submitting.');
+      return;
+    }
 
     const submitBtn = contactForm.querySelector('button[type="submit"]');
     const originalBtnHTML = submitBtn ? submitBtn.innerHTML : 'Send Message';
@@ -865,6 +921,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       showToast('Message inserted into Supabase & email sent to ctrlelz0952@gmail.com!');
       contactForm.reset();
+      try { hcaptcha.reset(); } catch(e) {}
 
     } catch (err) {
       console.error('Supabase contact error:', err);

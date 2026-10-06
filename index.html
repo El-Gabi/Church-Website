@@ -18,6 +18,8 @@
 
   <!-- Supabase JS Client SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- hCaptcha Bot Protection API -->
+  <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
   <link rel="stylesheet" href="/style.css">
 </head>
 
@@ -1100,6 +1102,11 @@
               <textarea id="cMessage" rows="4" placeholder="How can we serve you?" required></textarea>
             </div>
 
+            <!-- hCaptcha Bot Protection -->
+            <div class="hcaptcha-container">
+              <div class="h-captcha" data-sitekey="10000000-ffff-ffff-ffff-000000000001"></div>
+            </div>
+
             <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-paper-plane"></i> Send
               Message</button>
           </form>
@@ -1201,6 +1208,12 @@
             <option value="no">No, I have my own transport</option>
           </select>
         </div>
+
+        <!-- hCaptcha Bot Protection -->
+        <div class="hcaptcha-container">
+          <div class="h-captcha" data-sitekey="10000000-ffff-ffff-ffff-000000000001"></div>
+        </div>
+
         <button type="submit" class="btn btn-primary btn-block">Submit & Get Welcome Packet</button>
       </form>
     </div>
@@ -1234,6 +1247,12 @@
           <label>Your Prayer Request Details</label>
           <textarea rows="4" required placeholder="Describe your prayer request here..."></textarea>
         </div>
+
+        <!-- hCaptcha Bot Protection -->
+        <div class="hcaptcha-container">
+          <div class="h-captcha" data-sitekey="10000000-ffff-ffff-ffff-000000000001"></div>
+        </div>
+
         <button type="submit" class="btn btn-primary btn-block">Submit Prayer Request</button>
       </form>
     </div>
@@ -1286,6 +1305,11 @@
           <i class="fa-solid fa-credit-card"></i> Debit Card Only • 256-Bit Encrypted Secure UK Payment
         </div>
 
+        <!-- hCaptcha Bot Protection -->
+        <div class="hcaptcha-container">
+          <div class="h-captcha" data-sitekey="10000000-ffff-ffff-ffff-000000000001"></div>
+        </div>
+
         <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-lock"></i> Process Offering via
           Debit Card</button>
       </form>
@@ -1318,6 +1342,12 @@
           <label>Write Your Testimony</label>
           <textarea rows="4" required placeholder="Tell us what God has done..."></textarea>
         </div>
+
+        <!-- hCaptcha Bot Protection -->
+        <div class="hcaptcha-container">
+          <div class="h-captcha" data-sitekey="10000000-ffff-ffff-ffff-000000000001"></div>
+        </div>
+
         <button type="submit" class="btn btn-primary btn-block">Publish Praise Report</button>
       </form>
     </div>
