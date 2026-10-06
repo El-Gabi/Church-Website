@@ -609,6 +609,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const tithelyModal = document.getElementById('tithelyModal');
   const textToGiveModal = document.getElementById('textToGiveModal');
   const staffPortalModal = document.getElementById('staffPortalModal');
+  const privacyPolicyModal = document.getElementById('privacyPolicyModal');
 
   function openModal(modal) {
     if (modal) modal.classList.add('active');
@@ -634,6 +635,14 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnOpenTextToGiveModal')?.addEventListener('click', (e) => {
     e.preventDefault();
     openModal(textToGiveModal);
+  });
+
+  document.querySelectorAll('.linkOpenPrivacy, #btnOpenPrivacyFooter, #btnOpenPrivacyModal').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal(privacyPolicyModal);
+    });
   });
 
   document.querySelectorAll('.link-green-guide').forEach(link => {
