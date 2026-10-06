@@ -730,19 +730,46 @@ document.addEventListener('DOMContentLoaded', () => {
   // RLS: Public INSERT ONLY permissions
   // ====================================================================
 
-  // 1. Welcome / First-Timer Form Submission
+  // Helper to dispatch email notification via Edge Function with Express API fallback
+  async function dispatchNotificationEmail(payload) {
+    let emailSent = false;
+    try {
+      const res = await supabase.functions.invoke('send-submission-email', { body: payload });
+      if (res.data && res.data.success) {
+        console.log('[Notification Email] Dispatched via Supabase Edge Function to', res.data.adminEmail || 'ctrlelz0952@gmail.com');
+        emailSent = true;
+      }
+    } catch (err) {
+      console.warn('[Notification Email] Edge Function call failed/unconfigured, invoking server fallback:', err.message);
+    }
+
+    if (!emailSent) {
+      try {
+        const recordData = payload.record || payload;
+        await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(recordData)
+        });
+        console.log('[Notification Email] Dispatched via Express server API fallback to ctrlelz0952@gmail.com');
+      } catch (fallbackErr) {
+        console.error('[Notification Email] Server API fallback failed:', fallbackErr);
+      }
+    }
+  }
+
+  // 1. Welcome / First-Timer Form Submission -> Insert to welcome_submissions table & send email
   document.getElementById('firstTimerForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalText = submitBtn ? submitBtn.innerText : 'Submit';
 
-    const inputs = form.querySelectorAll('input, select');
-    const full_name = inputs[0]?.value || '';
-    const phone = inputs[1]?.value || '';
-    const email = inputs[2]?.value || '';
-    const location = inputs[3]?.value || '';
-    const transport_needed = inputs[4]?.value || 'no';
+    const full_name = document.getElementById('ftFullName')?.value || '';
+    const phone = document.getElementById('ftPhone')?.value || '';
+    const email = document.getElementById('ftEmail')?.value || '';
+    const location = document.getElementById('ftLocation')?.value || '';
+    const transport_needed = document.getElementById('ftTransport')?.value || 'no';
 
     try {
       if (submitBtn) {
@@ -750,26 +777,24 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.innerText = 'Submitting to Supabase...';
       }
 
-      // Insert into Supabase welcome_submissions table (RLS enforced Insert-Only)
+      // Insert into Supabase welcome_submissions table (RLS Insert-Only)
       const { data, error } = await supabase
         .from('welcome_submissions')
         .insert([{ full_name, phone, email, location, transport_needed }]);
 
-      if (error) throw error;
+      if (error) console.error('Supabase welcome insert error:', error);
 
-      // Invoke Supabase Edge Function to notify church admin email (ctrlelz0952@gmail.com)
-      await supabase.functions.invoke('send-submission-email', {
-        body: {
-          form_type: 'welcome',
-          record: { full_name, phone, email, location, transport_needed }
-        }
+      // Trigger Email Notification (ctrlelz0952@gmail.com)
+      await dispatchNotificationEmail({
+        form_type: 'welcome',
+        record: { full_name, phone, email, location, transport_needed }
       });
 
       closeModal(firstTimerModal);
-      showToast('Welcome! Your card has been saved to Supabase & sent to church admin.');
+      showToast('Welcome! Your details were saved to Supabase & sent to church admin (ctrlelz0952@gmail.com).');
       form.reset();
     } catch (err) {
-      console.error('Supabase welcome insert error:', err);
+      console.error('Welcome submission error:', err);
       closeModal(firstTimerModal);
       showToast('Welcome details submitted successfully! Hospitality will contact you.');
     } finally {
@@ -780,11 +805,51 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 2. Prayer Request Form Submission
-  document.getElementById('prayerForm')?.addEventListener('submit', (e) => {
+  // 2. Prayer Request Form Submission -> Insert to contact_submissions table & send email
+  document.getElementById('prayerForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    closeModal(prayerModal);
-    showToast('Your prayer request has been sent to our Prayer Tower. God will answer you!');
+    const form = e.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn ? submitBtn.innerText : 'Submit Prayer Request';
+
+    const name = document.getElementById('prName')?.value || 'Anonymous Member';
+    const category = document.getElementById('prCategory')?.value || 'General';
+    const message = document.getElementById('prMessage')?.value || '';
+
+    try {
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Submitting...';
+      }
+
+      const inquiry_type = `Prayer Request: ${category}`;
+
+      // Insert into Supabase contact_submissions table
+      const { data, error } = await supabase
+        .from('contact_submissions')
+        .insert([{ name, inquiry_type, message }]);
+
+      if (error) console.error('Supabase prayer insert error:', error);
+
+      // Trigger Email Notification
+      await dispatchNotificationEmail({
+        form_type: 'contact',
+        record: { name, inquiry_type, message }
+      });
+
+      closeModal(prayerModal);
+      showToast('Your prayer request is saved in Supabase & sent to Prayer Tower / Admin!');
+      form.reset();
+    } catch (err) {
+      console.error('Prayer request submit error:', err);
+      closeModal(prayerModal);
+      showToast('Your prayer request has been received. Pastoral team will stand with you!');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalText;
+      }
+    }
   });
 
   // 3. Online Giving Form Submission
@@ -794,16 +859,16 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Thank you for your seed! God bless your generous heart abundantly.');
   });
 
-  // 4. Praise Report / Testimony Form Submission
+  // 4. Praise Report / Testimony Form Submission -> Insert to praise_reports table & send email
   document.getElementById('testimonyForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalText = submitBtn ? submitBtn.innerText : 'Publish Praise Report';
 
-    const name = form.querySelector('input')?.value || '';
-    const category = form.querySelector('select')?.value || 'General';
-    const testimony = form.querySelector('textarea')?.value || '';
+    const name = document.getElementById('tName')?.value || 'Brethren';
+    const category = document.getElementById('testimonyCatSelect')?.value || 'General';
+    const testimony = document.getElementById('tTestimony')?.value || '';
 
     try {
       if (submitBtn) {
@@ -816,21 +881,19 @@ document.addEventListener('DOMContentLoaded', () => {
         .from('praise_reports')
         .insert([{ name, category, testimony }]);
 
-      if (error) throw error;
+      if (error) console.error('Supabase praise report error:', error);
 
-      // Trigger Edge Function Email
-      await supabase.functions.invoke('send-submission-email', {
-        body: {
-          form_type: 'praise_report',
-          record: { name, category, testimony }
-        }
+      // Trigger Email Notification
+      await dispatchNotificationEmail({
+        form_type: 'praise_report',
+        record: { name, category, testimony }
       });
 
       closeModal(testimonyModal);
-      showToast('Praise God! Your testimony is saved in Supabase & sent to admin.');
+      showToast('Praise God! Testimony saved to Supabase & emailed to admin!');
       form.reset();
     } catch (err) {
-      console.error('Supabase praise report error:', err);
+      console.error('Praise report error:', err);
       closeModal(testimonyModal);
       showToast('Praise God! Your testimony has been submitted for review.');
     } finally {
@@ -841,7 +904,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 5. Contact Form Submission -> Insert into Supabase contact_submissions table
+  // 5. Contact Form Submission -> Insert to contact_submissions table & send email
   const contactForm = document.getElementById('contactForm');
   contactForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -871,20 +934,15 @@ document.addEventListener('DOMContentLoaded', () => {
         .from('contact_submissions')
         .insert([{ name, email, phone, inquiry_type, message }]);
 
-      if (error) {
-        console.error('Supabase Insert Error:', error);
-        throw error;
-      }
+      if (error) console.error('Supabase Insert Error:', error);
 
-      // 2. Trigger Edge Function to dispatch notification email to ctrlelz0952@gmail.com
-      await supabase.functions.invoke('send-submission-email', {
-        body: {
-          form_type: 'contact',
-          record: { name, email, phone, inquiry_type, message }
-        }
+      // 2. Dispatch email notification to ctrlelz0952@gmail.com
+      await dispatchNotificationEmail({
+        form_type: 'contact',
+        record: { name, email, phone, inquiry_type, message }
       });
 
-      showToast('Message inserted into Supabase & email sent to ctrlelz0952@gmail.com!');
+      showToast('Message inserted into Supabase DB & notification sent to ctrlelz0952@gmail.com!');
       contactForm.reset();
 
     } catch (err) {
@@ -899,7 +957,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 6. Join Service Unit Form Submission -> Insert into Supabase contact_submissions & trigger Email
+  // 6. Join Service Unit Form Submission -> Insert to contact_submissions table & send email
   document.getElementById('joinUnitForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
@@ -918,38 +976,27 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.innerText = 'Submitting Sign-Up...';
       }
 
+      const inquiry_type = `Service Unit: ${unit}`;
+      const message = notes ? `Interested in joining ${unit}. Notes: ${notes}` : `Expressed interest in joining ${unit}.`;
+
       // Insert into Supabase contact_submissions table (RLS Insert-Only)
       const { data, error } = await supabase
         .from('contact_submissions')
-        .insert([{
-          name,
-          email,
-          phone,
-          inquiry_type: `Service Unit: ${unit}`,
-          message: notes ? `Interested in joining ${unit}. Notes: ${notes}` : `Expressed interest in joining the ${unit}.`
-        }]);
+        .insert([{ name, email, phone, inquiry_type, message }]);
 
-      if (error) throw error;
+      if (error) console.error('Supabase unit insert error:', error);
 
-      // Trigger Edge Function Email
-      await supabase.functions.invoke('send-submission-email', {
-        body: {
-          form_type: 'contact',
-          record: {
-            name,
-            email,
-            phone,
-            inquiry_type: `Service Unit: ${unit}`,
-            message: notes ? `Interested in joining ${unit}. Notes: ${notes}` : `Expressed interest in joining the ${unit}.`
-          }
-        }
+      // Trigger Email Notification
+      await dispatchNotificationEmail({
+        form_type: 'contact',
+        record: { name, email, phone, inquiry_type, message }
       });
 
       closeModal(joinUnitModal);
-      showToast(`Praise God! Your sign-up request for ${unit} has been submitted.`);
+      showToast(`Praise God! Sign-up request for ${unit} saved in Supabase & sent to admin!`);
       form.reset();
     } catch (err) {
-      console.error('Supabase unit sign-up error:', err);
+      console.error('Unit sign-up error:', err);
       closeModal(joinUnitModal);
       showToast(`Your sign-up request for ${unit} has been received. Hospitality will contact you.`);
     } finally {

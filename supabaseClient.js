@@ -5,10 +5,10 @@
 
 // Default Supabase project parameters (read from environment or window config)
 const SUPABASE_URL = (typeof window !== 'undefined' && window.ENV?.VITE_SUPABASE_URL)
-  || 'https://xyzcompanyprojectid.supabase.co';
+  || 'https://fetsakxqsyjbyjkxjbdz.supabase.co';
 
 const SUPABASE_ANON_KEY = (typeof window !== 'undefined' && window.ENV?.VITE_SUPABASE_ANON_KEY)
-  || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh5emNvbXBhbnlwcm9qZWN0aWQiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjoyMDE1NTc2MDAwfQ.placeholder_anon_key';
+  || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZldHNha3hxc3lqYnlqa3hqYmR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyMjgzMDEsImV4cCI6MjEwNjgwNDMwMX0.dcu2dkkk7Y0IlkaRDMVczlBe4xBfIoCEqL0fP3Ijoos';
 
 let supabaseClient = null;
 

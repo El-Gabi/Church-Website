@@ -76,7 +76,7 @@ export async function sendAdminNotification({ name, email, phone, inquiry_type, 
 
   const mailOptions = {
     from: `"${safeName} via WCI Website" <${process.env.SMTP_USER || 'middlesbrough@winnerschapel.org.uk'}>`,
-    to: process.env.NOTIFICATION_EMAIL || 'middlesbrough@winnerschapel.org.uk',
+    to: process.env.ADMIN_EMAIL || process.env.NOTIFICATION_EMAIL || 'ctrlelz0952@gmail.com',
     replyTo: email,
     subject: `New Contact Form Message #${messageId} - ${inquiry_type}`,
     text: `
