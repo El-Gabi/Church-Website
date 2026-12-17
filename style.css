@@ -933,26 +933,43 @@ img {
 
 .about-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 60px;
+  grid-template-columns: 380px 1fr;
+  gap: 56px;
   align-items: flex-start;
+}
+
+.about-leaders-column {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.about-leaders-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
 }
 
 .about-image-wrapper {
   position: relative;
   border-radius: var(--radius-lg);
   background: linear-gradient(145deg, #08080B 0%, #161620 100%);
-  padding: 10px;
+  padding: 8px;
   border: 1px solid rgba(212, 175, 55, 0.3);
   box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3), 0 0 30px rgba(200, 16, 46, 0.15);
   display: flex;
   justify-content: center;
   align-items: center;
+  overflow: hidden;
 }
 
 .about-img {
   width: 100%;
-  max-height: 550px;
+  aspect-ratio: 3 / 4;
+  max-height: 440px;
   object-fit: cover;
   object-position: top center;
   border-radius: calc(var(--radius-lg) - 4px);
@@ -962,19 +979,25 @@ img {
   transition: transform var(--transition-normal);
 }
 
+.about-img.bishop-img {
+  mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+}
+
 .about-image-wrapper:hover .about-img {
   transform: scale(1.02);
 }
 
 .pastor-caption-overlay {
   position: absolute;
-  bottom: 20px;
-  left: 20px;
+  bottom: 14px;
+  left: 14px;
+  right: 14px;
   z-index: 5;
-  background: rgba(12, 12, 16, 0.88);
+  background: rgba(12, 12, 16, 0.9);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  padding: 10px 18px;
+  padding: 10px 16px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-left: 4px solid var(--primary-red);
@@ -989,7 +1012,7 @@ img {
 .pastor-name {
   display: block;
   font-family: var(--font-heading);
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 800;
   color: #FFFFFF;
   line-height: 1.2;
@@ -997,12 +1020,12 @@ img {
 
 .pastor-title {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--accent-gold);
   text-transform: uppercase;
-  letter-spacing: 1.5px;
-  margin-top: 2px;
+  letter-spacing: 1.3px;
+  margin-top: 3px;
 }
 
 .about-experience-badge {
@@ -1018,6 +1041,22 @@ img {
   display: flex;
   align-items: flex-start;
   gap: 16px;
+}
+
+.about-experience-badge.about-pillars-card {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  padding: 16px 24px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 576px) {
+  .about-experience-badge.about-pillars-card {
+    display: flex;
+    width: 100%;
+    justify-content: flex-start;
+  }
 }
 
 .big-number {
@@ -3464,7 +3503,7 @@ img, iframe, video, svg {
   font-size: 0.9rem;
   color: var(--text-secondary, #b0b0b8);
   line-height: 1.6;
-  margin-bottom: 20px;
+  margin-bottom: 0;
   flex: 1;
 }
 
@@ -3473,6 +3512,7 @@ img, iframe, video, svg {
     grid-template-columns: 1fr;
   }
 }
+
 
 
 
