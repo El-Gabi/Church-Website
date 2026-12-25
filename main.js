@@ -353,217 +353,564 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
 
-  // --- 7. WSF Postcode & Cell Area Filter System ---
+  // --- 7. WSF Centre Locator, Distance Radius Filter & Interactive Map ---
   const wsfPostcodeForm = document.getElementById('wsfPostcodeForm');
   const wsfPostcodeInput = document.getElementById('wsfPostcodeInput');
+  const wsfRadiusSelect = document.getElementById('wsfRadiusSelect');
+  const wsfResultsLimitSelect = document.getElementById('wsfResultsLimitSelect');
   const wsfSelect = document.getElementById('wsfLocationSelect');
   const wsfCards = document.querySelectorAll('.wsf-card');
   const wsfResultBanner = document.getElementById('wsfSearchResultBanner');
   const wsfResultText = document.getElementById('wsfResultText');
   const btnResetPostcode = document.getElementById('btnResetPostcode');
+  const btnUseMyLocation = document.getElementById('btnUseMyLocation');
+  const wsfMapEl = document.getElementById('wsfMap');
 
-  // Outcode Lat/Lon map for Teesside and UK regions
+  // Outcode & Teesside area Lat/Lon lookup for instant offline/local matching
   const postcodeCoords = {
-    'TS1': { lat: 54.576, lon: -1.234 },
-    'TS2': { lat: 54.582, lon: -1.220 },
-    'TS3': { lat: 54.568, lon: -1.205 },
-    'TS4': { lat: 54.553, lon: -1.215 },
-    'TS5': { lat: 54.548, lon: -1.246 },
-    'TS6': { lat: 54.565, lon: -1.162 },
-    'TS7': { lat: 54.530, lon: -1.190 },
-    'TS8': { lat: 54.520, lon: -1.220 },
-    'TS9': { lat: 54.470, lon: -1.190 },
-    'TS10': { lat: 54.615, lon: -1.068 },
-    'TS11': { lat: 54.590, lon: -1.020 },
-    'TS12': { lat: 54.580, lon: -0.970 },
-    'TS13': { lat: 54.550, lon: -0.890 },
-    'TS14': { lat: 54.535, lon: -1.050 },
-    'TS15': { lat: 54.510, lon: -1.350 },
-    'TS16': { lat: 54.525, lon: -1.355 },
-    'TS17': { lat: 54.542, lon: -1.300 },
-    'TS18': { lat: 54.565, lon: -1.315 },
-    'TS19': { lat: 54.580, lon: -1.332 },
-    'TS20': { lat: 54.588, lon: -1.318 },
-    'TS21': { lat: 54.650, lon: -1.440 },
-    'TS22': { lat: 54.625, lon: -1.275 },
-    'TS23': { lat: 54.608, lon: -1.285 },
-    'TS24': { lat: 54.685, lon: -1.215 },
-    'TS25': { lat: 54.665, lon: -1.210 },
-    'TS26': { lat: 54.690, lon: -1.225 },
-    'TS27': { lat: 54.720, lon: -1.270 },
-    'TS28': { lat: 54.735, lon: -1.330 },
-    'TS29': { lat: 54.715, lon: -1.380 },
-    'DL1': { lat: 54.527, lon: -1.555 },
-    'DL2': { lat: 54.535, lon: -1.630 },
-    'DL3': { lat: 54.532, lon: -1.570 },
-    'DL4': { lat: 54.605, lon: -1.635 },
-    'DL5': { lat: 54.620, lon: -1.575 },
-    'DL14': { lat: 54.660, lon: -1.680 },
-    'DL15': { lat: 54.700, lon: -1.770 },
-    'DL16': { lat: 54.700, lon: -1.570 },
-    'DL17': { lat: 54.680, lon: -1.510 },
-    'DH1': { lat: 54.775, lon: -1.575 },
-    'SR1': { lat: 54.905, lon: -1.380 },
-    'NE1': { lat: 54.978, lon: -1.617 },
-    'YO1': { lat: 53.958, lon: -1.082 }
+    'TS1': { lat: 54.5685, lon: -1.2410, label: 'Middlesbrough Central (TS1)' },
+    'TS2': { lat: 54.5820, lon: -1.2200, label: 'Middlesbrough Dock (TS2)' },
+    'TS3': { lat: 54.5665, lon: -1.2010, label: 'Middlesbrough East (TS3)' },
+    'TS4': { lat: 54.5530, lon: -1.2150, label: 'Middlesbrough South (TS4)' },
+    'TS5': { lat: 54.5550, lon: -1.2620, label: 'Acklam / Linthorpe (TS5)' },
+    'TS6': { lat: 54.5740, lon: -1.1680, label: 'South Bank / Eston (TS6)' },
+    'TS7': { lat: 54.5300, lon: -1.1900, label: 'Marton / Nunthorpe (TS7)' },
+    'TS8': { lat: 54.5200, lon: -1.2200, label: 'Coulby Newham (TS8)' },
+    'TS9': { lat: 54.4700, lon: -1.1900, label: 'Stokesley / Great Ayton (TS9)' },
+    'TS10': { lat: 54.6150, lon: -1.0680, label: 'Redcar (TS10)' },
+    'TS11': { lat: 54.5900, lon: -1.0200, label: 'Marske-by-the-Sea (TS11)' },
+    'TS12': { lat: 54.5800, lon: -0.9700, label: 'Saltburn-by-the-Sea (TS12)' },
+    'TS13': { lat: 54.5500, lon: -0.8900, label: 'Loftus (TS13)' },
+    'TS14': { lat: 54.5350, lon: -1.0500, label: 'Guisborough (TS14)' },
+    'TS15': { lat: 54.5100, lon: -1.3500, label: 'Yarm (TS15)' },
+    'TS16': { lat: 54.5250, lon: -1.3550, label: 'Eaglescliffe (TS16)' },
+    'TS17': { lat: 54.5470, lon: -1.2930, label: 'Thornaby (TS17)' },
+    'TS18': { lat: 54.5650, lon: -1.3150, label: 'Stockton-on-Tees (TS18)' },
+    'TS19': { lat: 54.5890, lon: -1.3480, label: 'Stockton North (TS19)' },
+    'TS20': { lat: 54.5880, lon: -1.3180, label: 'Norton (TS20)' },
+    'TS21': { lat: 54.6500, lon: -1.4400, label: 'Sedgefield (TS21)' },
+    'TS22': { lat: 54.6250, lon: -1.2750, label: 'Wynyard (TS22)' },
+    'TS23': { lat: 54.6080, lon: -1.2780, label: 'Billingham (TS23)' },
+    'TS24': { lat: 54.6850, lon: -1.2150, label: 'Hartlepool (TS24)' },
+    'TS25': { lat: 54.6650, lon: -1.2100, label: 'Hartlepool South (TS25)' },
+    'TS26': { lat: 54.6900, lon: -1.2250, label: 'Hartlepool West (TS26)' },
+    'TS27': { lat: 54.7200, lon: -1.2700, label: 'Blackhall (TS27)' },
+    'TS28': { lat: 54.7350, lon: -1.3300, label: 'Wingate (TS28)' },
+    'TS29': { lat: 54.7150, lon: -1.3800, label: 'Trimdon (TS29)' },
+    'DL1': { lat: 54.5324, lon: -1.5524, label: 'Darlington (DL1)' },
+    'DL2': { lat: 54.5350, lon: -1.6300, label: 'Darlington West (DL2)' },
+    'DL3': { lat: 54.5320, lon: -1.5700, label: 'Darlington North (DL3)' },
+    'DL4': { lat: 54.6050, lon: -1.6350, label: 'Shildon (DL4)' },
+    'DL5': { lat: 54.6200, lon: -1.5750, label: 'Newton Aycliffe (DL5)' },
+    'DL14': { lat: 54.6600, lon: -1.6800, label: 'Bishop Auckland (DL14)' },
+    'DL15': { lat: 54.7000, lon: -1.7700, label: 'Crook (DL15)' },
+    'DL16': { lat: 54.7000, lon: -1.5700, label: 'Spennymoor (DL16)' },
+    'DL17': { lat: 54.6800, lon: -1.5100, label: 'Ferryhill (DL17)' },
+    'DH1': { lat: 54.7750, lon: -1.5750, label: 'Durham (DH1)' },
+    'SR1': { lat: 54.9050, lon: -1.3800, label: 'Sunderland (SR1)' },
+    'NE1': { lat: 54.9780, lon: -1.6170, label: 'Newcastle (NE1)' },
+    'YO1': { lat: 53.9580, lon: -1.0820, label: 'York (YO1)' }
   };
 
-  function calculateDistanceMiles(lat1, lon1, lat2, lon2) {
-    if (!lat1 || !lon1 || !lat2 || !lon2) return 999;
-    const R = 3958.8; // Earth radius in miles
+  const placeNameCoords = {
+    'middlesbrough': { lat: 54.5742, lon: -1.2350, label: 'Middlesbrough' },
+    'teesside university': { lat: 54.5712, lon: -1.2348, label: 'Teesside University, Middlesbrough' },
+    'acklam': { lat: 54.5520, lon: -1.2620, label: 'Acklam, Middlesbrough' },
+    'linthorpe': { lat: 54.5590, lon: -1.2470, label: 'Linthorpe, Middlesbrough' },
+    'thornaby': { lat: 54.5535, lon: -1.2980, label: 'Thornaby' },
+    'stockton': { lat: 54.5685, lon: -1.3187, label: 'Stockton-on-Tees' },
+    'billingham': { lat: 54.6082, lon: -1.2782, label: 'Billingham' },
+    'south bank': { lat: 54.5779, lon: -1.1718, label: 'South Bank, Middlesbrough' },
+    'darlington': { lat: 54.5236, lon: -1.5590, label: 'Darlington' },
+    'redcar': { lat: 54.6150, lon: -1.0680, label: 'Redcar' },
+    'normanby': { lat: 54.5555, lon: -1.1585, label: 'Normanby' },
+    'ormesby': { lat: 54.5515, lon: -1.1865, label: 'Ormesby' },
+    'north ormesby': { lat: 54.5705, lon: -1.2175, label: 'North Ormesby' },
+    'eston': { lat: 54.5655, lon: -1.1480, label: 'Eston' },
+    'yarm': { lat: 54.5095, lon: -1.3530, label: 'Yarm' },
+    'ingleby barwick': { lat: 54.5240, lon: -1.3095, label: 'Ingleby Barwick' },
+    'hartlepool': { lat: 54.6863, lon: -1.2129, label: 'Hartlepool' },
+    'norton': { lat: 54.5880, lon: -1.3180, label: 'Norton' },
+    'coulby newham': { lat: 54.5190, lon: -1.2180, label: 'Coulby Newham' },
+    'marton': { lat: 54.5370, lon: -1.1990, label: 'Marton' }
+  };
+
+  function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+    if (!lat1 || !lon1 || !lat2 || !lon2) return 9999;
+    const R = 6371; // Earth radius in km
     const dLat = (lat2 - lat1) * Math.PI / 180;
     const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = 
+    const a =
       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
       Math.sin(dLon / 2) * Math.sin(dLon / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
   }
 
-  function performPostcodeSearch(query) {
-    if (!query) {
-      resetWsfFilter();
-      return;
+  // Extract structured cell metadata from DOM cards
+  const wsfCellsData = Array.from(wsfCards).map(card => {
+    const id = card.dataset.cellId || '';
+    const title = card.querySelector('h4')?.textContent?.trim() || 'WSF Home Cell';
+    const address = card.querySelector('.wsf-address')?.textContent?.trim() || '';
+    const time = card.querySelector('.wsf-time')?.textContent?.trim() || 'Saturdays @ 5:00 PM - 6:00 PM';
+    const host = card.querySelector('.wsf-host')?.textContent?.trim() || '';
+    const postcode = (card.dataset.postcode || '').trim();
+    const outcode = (card.dataset.outcode || '').trim();
+    const area = (card.dataset.area || '').trim();
+    const lat = parseFloat(card.dataset.lat);
+    const lon = parseFloat(card.dataset.lon);
+    const isOnline = outcode === 'ONLINE';
+    return { id, card, title, address, time, host, postcode, outcode, area, lat, lon, isOnline };
+  });
+
+  // --- Interactive Leaflet Map Setup ---
+  let wsfMap = null;
+  let wsfMarkersLayer = null;
+  let wsfUserLayer = null;
+  const wsfMarkersById = {};
+  let activeUserLocation = null; // { lat, lon, label, radiusKm }
+
+  function createWsfPinIcon(isHighlighted = false) {
+    if (!window.L) return null;
+    const color = isHighlighted ? '#9E0B22' : '#C8102E';
+    const scale = isHighlighted ? 'width:34px;height:44px;' : 'width:28px;height:38px;';
+    return window.L.divIcon({
+      className: 'wsf-pin-icon',
+      html: `<svg class="wsf-pin-svg" style="${scale}" viewBox="0 0 28 38" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 0C6.27 0 0 6.27 0 14c0 9.6 14 24 14 24s14-14.4 14-24C28 6.27 21.73 0 14 0z" fill="${color}" stroke="#FFFFFF" stroke-width="2"/>
+        <circle cx="14" cy="14" r="5" fill="#FFFFFF"/>
+      </svg>`,
+      iconSize: isHighlighted ? [34, 44] : [28, 38],
+      iconAnchor: isHighlighted ? [17, 44] : [14, 38],
+      popupAnchor: [0, -34]
+    });
+  }
+
+  function createUserLocationIcon() {
+    if (!window.L) return null;
+    return window.L.divIcon({
+      className: 'wsf-pin-icon',
+      html: `<svg class="wsf-pin-svg" style="width:28px;height:28px;" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="14" cy="14" r="12" fill="rgba(26, 115, 232, 0.22)"/>
+        <circle cx="14" cy="14" r="7" fill="#1A73E8" stroke="#FFFFFF" stroke-width="2.5"/>
+      </svg>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+      popupAnchor: [0, -14]
+    });
+  }
+
+  function buildPopupHtml(cell, distKm = null) {
+    const cleanName = cell.title.replace(/^\d+\.\s*/, '');
+    const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(cell.postcode || cell.address)}`;
+    const distBadge = distKm !== null ? `<span class="wsf-popup-dist">${distKm.toFixed(1)} km away</span>` : '';
+    return `
+      <div class="wsf-popup-inner">
+        <h5>${escapeHtml(cell.title)}</h5>
+        ${distBadge}
+        <p><i class="fa-solid fa-location-dot" style="color:#C8102E;"></i> ${escapeHtml(cell.address)}</p>
+        <p><i class="fa-regular fa-clock" style="color:#C8102E;"></i> ${escapeHtml(cell.time)}</p>
+        <div class="wsf-popup-actions">
+          <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="wsf-popup-btn">
+            <i class="fa-solid fa-diamond-turn-right"></i> Directions
+          </a>
+          <a href="tel:07871796596" class="wsf-popup-btn wsf-popup-btn-primary btnConnectCell" data-cell="${escapeHtml(cleanName)}">
+            Contact Leader
+          </a>
+        </div>
+      </div>
+    `;
+  }
+
+  function initWsfMap() {
+    if (!wsfMapEl || !window.L) return;
+
+    wsfMap = window.L.map(wsfMapEl, {
+      center: [54.568, -1.245],
+      zoom: 12,
+      scrollWheelZoom: false
+    });
+
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(wsfMap);
+
+    wsfMarkersLayer = window.L.layerGroup().addTo(wsfMap);
+    wsfUserLayer = window.L.layerGroup().addTo(wsfMap);
+
+    renderWsfMapMarkers(wsfCellsData.filter(c => !c.isOnline), null, null);
+  }
+
+  function renderWsfMapMarkers(visibleCells, userLoc = null, radiusKm = null) {
+    if (!wsfMap || !wsfMarkersLayer || !wsfUserLayer || !window.L) return;
+
+    wsfMarkersLayer.clearLayers();
+    wsfUserLayer.clearLayers();
+    Object.keys(wsfMarkersById).forEach(k => delete wsfMarkersById[k]);
+
+    const boundsPoints = [];
+
+    visibleCells.forEach(cell => {
+      if (cell.isOnline || Number.isNaN(cell.lat) || Number.isNaN(cell.lon)) return;
+      const distKm = userLoc ? calculateDistanceKm(userLoc.lat, userLoc.lon, cell.lat, cell.lon) : null;
+      const marker = window.L.marker([cell.lat, cell.lon], {
+        icon: createWsfPinIcon(false),
+        title: cell.title
+      });
+
+      marker.bindPopup(buildPopupHtml(cell, distKm), { className: 'wsf-popup', maxWidth: 280 });
+      marker.on('click', () => highlightCard(cell.id));
+      marker.addTo(wsfMarkersLayer);
+      wsfMarkersById[cell.id] = marker;
+      boundsPoints.push([cell.lat, cell.lon]);
+    });
+
+    if (userLoc) {
+      const userMarker = window.L.marker([userLoc.lat, userLoc.lon], {
+        icon: createUserLocationIcon(),
+        title: userLoc.label || 'Your Location'
+      });
+      userMarker.bindPopup(`<div class="wsf-popup-inner"><h5>Your Location</h5><p>${escapeHtml(userLoc.label || 'Selected search point')}</p></div>`, {
+        className: 'wsf-popup'
+      });
+      userMarker.addTo(wsfUserLayer);
+      boundsPoints.push([userLoc.lat, userLoc.lon]);
+
+      if (radiusKm && radiusKm !== 'all') {
+        const radiusMeters = parseFloat(radiusKm) * 1000;
+        if (!Number.isNaN(radiusMeters) && radiusMeters > 0) {
+          window.L.circle([userLoc.lat, userLoc.lon], {
+            radius: radiusMeters,
+            color: '#C8102E',
+            weight: 1.5,
+            opacity: 0.55,
+            dashArray: '6 6',
+            fillColor: '#C8102E',
+            fillOpacity: 0.06
+          }).addTo(wsfUserLayer);
+        }
+      }
     }
 
-    const cleanedQuery = query.trim().toUpperCase().replace(/\s+/g, '');
-    let userOutcode = '';
-
-    const outcodeMatch = cleanedQuery.match(/^([A-Z]{1,2}\d+[A-Z]?)/);
-    if (outcodeMatch) {
-      userOutcode = outcodeMatch[1];
+    if (boundsPoints.length > 1) {
+      wsfMap.fitBounds(boundsPoints, { padding: [36, 36], maxZoom: 14 });
+    } else if (boundsPoints.length === 1) {
+      wsfMap.setView(boundsPoints[0], 13);
     }
+  }
 
-    // Determine user coordinates (from lookup table or default to Middlesbrough center)
-    const userCoords = postcodeCoords[userOutcode] || { lat: 54.576, lon: -1.234 };
-
-    // Calculate distance to each cell
-    const cellDistances = [];
-
-    wsfCards.forEach(card => {
-      card.querySelectorAll('.badge-nearest').forEach(b => b.remove());
-      const cardPostcode = (card.dataset.postcode || '').replace(/\s+/g, '');
-      const cardOutcode = card.dataset.outcode || '';
-      const isOnline = cardOutcode === 'ONLINE';
-
-      if (isOnline) {
-        cellDistances.push({ card, dist: 999, isOnline: true, isExact: false, isOutcodeMatch: false });
-        return;
-      }
-
-      const cardLat = parseFloat(card.dataset.lat);
-      const cardLon = parseFloat(card.dataset.lon);
-
-      const isExact = cardPostcode && cleanedQuery.length >= 5 && cardPostcode === cleanedQuery;
-      const isOutcodeMatch = userOutcode && cardOutcode === userOutcode;
-      const dist = calculateDistanceMiles(userCoords.lat, userCoords.lon, cardLat, cardLon);
-
-      cellDistances.push({ card, dist, isOnline: false, isExact, isOutcodeMatch });
+  function highlightCard(cellId) {
+    wsfCellsData.forEach(c => {
+      c.card.classList.toggle('wsf-card-active', c.id === cellId);
     });
+  }
 
-    // Sort physical cells by distance (ascending)
-    cellDistances.sort((a, b) => {
-      if (a.isOnline) return 1;
-      if (b.isOnline) return -1;
-      if (a.isExact) return -1;
-      if (b.isExact) return 1;
-      return a.dist - b.dist;
-    });
-
-    // Determine nearest distance and render badges
-    let closestPhysicalCell = cellDistances.find(item => !item.isOnline);
-    let hasExactMatch = cellDistances.some(item => item.isExact);
-    let hasOutcodeMatch = cellDistances.some(item => item.isOutcodeMatch);
-
-    cellDistances.forEach((item, index) => {
-      const { card, dist, isOnline, isExact, isOutcodeMatch } = item;
-      card.style.display = 'block';
-      card.style.order = String(index);
-
-      if (isExact) {
-        const badge = document.createElement('span');
-        badge.className = 'badge-nearest badge-exact';
-        badge.innerHTML = `<i class="fa-solid fa-location-dot"></i> Exact Match (${card.dataset.postcode})`;
-        card.prepend(badge);
-      } else if (isOutcodeMatch) {
-        const badge = document.createElement('span');
-        badge.className = 'badge-nearest';
-        badge.innerHTML = `<i class="fa-solid fa-location-dot"></i> Matched Area (${card.dataset.outcode} • ~${dist.toFixed(1)} mi)`;
-        card.prepend(badge);
-      } else if (!isOnline && item === closestPhysicalCell) {
-        // If not exact/outcode match, mark the absolute closest cell!
-        const badge = document.createElement('span');
-        badge.className = 'badge-nearest badge-closest';
-        badge.innerHTML = `<i class="fa-solid fa-location-arrow"></i> Closest Home Cell (~${dist.toFixed(1)} miles away)`;
-        card.prepend(badge);
-      }
-    });
-
-    if (wsfResultBanner && wsfResultText) {
-      wsfResultBanner.style.display = 'block';
-      const nearestDist = closestPhysicalCell ? closestPhysicalCell.dist.toFixed(1) : '0.0';
-
-      if (hasExactMatch) {
-        wsfResultText.innerHTML = `Found exact Home Cell match for <strong>"${escapeHtml(query.toUpperCase())}"</strong>!`;
-      } else if (hasOutcodeMatch) {
-        wsfResultText.innerHTML = `Found Home Cells in area <strong>"${escapeHtml(userOutcode)}"</strong> (Nearest is ~${nearestDist} miles away).`;
-      } else {
-        wsfResultText.innerHTML = `Postcode <strong>"${escapeHtml(query.toUpperCase())}"</strong> is not directly in the list — displaying closest home cells ordered by distance (Nearest is approx <strong>${nearestDist} miles away</strong>).`;
+  function focusCellOnMap(cellId) {
+    const cell = wsfCellsData.find(c => c.id === cellId);
+    if (!cell || cell.isOnline) return;
+    highlightCard(cellId);
+    if (wsfMap) {
+      wsfMapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const marker = wsfMarkersById[cellId];
+      if (marker) {
+        wsfMap.setView([cell.lat, cell.lon], 15, { animate: true });
+        setTimeout(() => marker.openPopup(), 250);
       }
     }
   }
 
+  async function resolveSearchLocation(rawQuery) {
+    const trimmed = rawQuery.trim();
+    const upperNoSpace = trimmed.toUpperCase().replace(/\s+/g, '');
+    const lower = trimmed.toLowerCase();
+
+    // 1. Exact match against a WSF cell's postcode
+    const exactCell = wsfCellsData.find(c => !c.isOnline && c.postcode.replace(/\s+/g, '') === upperNoSpace);
+    if (exactCell) {
+      return { lat: exactCell.lat, lon: exactCell.lon, label: exactCell.postcode, outcode: exactCell.outcode, isExactPostcode: true };
+    }
+
+    // 2. Match known Teesside town / neighbourhood names
+    for (const [placeKey, coords] of Object.entries(placeNameCoords)) {
+      if (lower === placeKey || lower.includes(placeKey)) {
+        return { lat: coords.lat, lon: coords.lon, label: coords.label, outcode: '', isExactPostcode: false };
+      }
+    }
+
+    // 3. Extract UK outcode (e.g. TS1, TS6, DL1)
+    const outcodeMatch = upperNoSpace.match(/^([A-Z]{1,2}\d+[A-Z]?)/);
+    const outcode = outcodeMatch ? outcodeMatch[1] : '';
+    const looksLikeFullUkPostcode = /^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(upperNoSpace);
+
+    // 4. Query postcodes.io for full UK postcodes
+    if (looksLikeFullUkPostcode) {
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(trimmed)}`, { signal: controller.signal });
+        clearTimeout(timeout);
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.result) {
+            return {
+              lat: json.result.latitude,
+              lon: json.result.longitude,
+              label: json.result.postcode,
+              outcode: json.result.outcode || outcode,
+              isExactPostcode: true
+            };
+          }
+        }
+      } catch (err) {
+        console.warn('Postcode lookup fallback to outcode:', err);
+      }
+    }
+
+    // 5. Known outcode dictionary
+    if (outcode && postcodeCoords[outcode]) {
+      return { lat: postcodeCoords[outcode].lat, lon: postcodeCoords[outcode].lon, label: trimmed.toUpperCase(), outcode, isExactPostcode: false };
+    }
+
+    // 6. Fallback Nominatim geocoding for street/place names in the UK
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 3500);
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=gb&q=${encodeURIComponent(trimmed)}`;
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timeout);
+      if (res.ok) {
+        const results = await res.json();
+        if (Array.isArray(results) && results.length > 0) {
+          return {
+            lat: parseFloat(results[0].lat),
+            lon: parseFloat(results[0].lon),
+            label: trimmed,
+            outcode,
+            isExactPostcode: false
+          };
+        }
+      }
+    } catch (err) {
+      console.warn('Nominatim lookup fallback:', err);
+    }
+
+    // 7. Default fallback to Middlesbrough center
+    return { lat: 54.5742, lon: -1.2350, label: trimmed, outcode, isExactPostcode: false, isFallback: true };
+  }
+
+  function applyLocatorResults(userLoc, queryLabel = '') {
+    activeUserLocation = userLoc;
+    const radiusVal = wsfRadiusSelect?.value || '50';
+    const limitVal = wsfResultsLimitSelect?.value || '25';
+    const maxRadiusKm = radiusVal === 'all' ? Infinity : parseFloat(radiusVal);
+    const maxResults = limitVal === 'all' ? Infinity : parseInt(limitVal, 10);
+
+    const physicalWithDistances = wsfCellsData
+      .filter(c => !c.isOnline)
+      .map(cell => {
+        const distKm = calculateDistanceKm(userLoc.lat, userLoc.lon, cell.lat, cell.lon);
+        const cleanedQuery = (queryLabel || '').toUpperCase().replace(/\s+/g, '');
+        const isExact = cleanedQuery.length >= 5 && cell.postcode.replace(/\s+/g, '') === cleanedQuery;
+        const isOutcodeMatch = Boolean(userLoc.outcode && cell.outcode === userLoc.outcode);
+        return { ...cell, distKm, isExact, isOutcodeMatch };
+      })
+      .sort((a, b) => {
+        if (a.isExact && !b.isExact) return -1;
+        if (!a.isExact && b.isExact) return 1;
+        return a.distKm - b.distKm;
+      });
+
+    const withinRadius = physicalWithDistances.filter(c => c.distKm <= maxRadiusKm);
+    const limitedPhysical = withinRadius.slice(0, maxResults);
+    const visibleIds = new Set(limitedPhysical.map(c => c.id));
+    const onlineCell = wsfCellsData.find(c => c.isOnline);
+
+    // Clear existing badges & reset order
+    wsfCellsData.forEach(c => {
+      c.card.querySelectorAll('.badge-nearest').forEach(b => b.remove());
+      c.card.classList.remove('wsf-card-active');
+      c.card.style.display = 'none';
+      c.card.style.order = '999';
+    });
+
+    limitedPhysical.forEach((item, index) => {
+      const { card, distKm, isExact, isOutcodeMatch } = item;
+      card.style.display = 'flex';
+      card.style.order = String(index);
+
+      const badge = document.createElement('span');
+      if (isExact) {
+        badge.className = 'badge-nearest badge-exact';
+        badge.innerHTML = `<i class="fa-solid fa-location-dot"></i> Exact Match (${escapeHtml(item.postcode)})`;
+      } else if (index === 0) {
+        badge.className = 'badge-nearest badge-closest';
+        badge.innerHTML = `<i class="fa-solid fa-location-arrow"></i> Closest Centre (${distKm.toFixed(1)} km away)`;
+      } else if (isOutcodeMatch) {
+        badge.className = 'badge-nearest';
+        badge.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${escapeHtml(item.outcode)} • ${distKm.toFixed(1)} km away`;
+      } else {
+        badge.className = 'badge-nearest';
+        badge.innerHTML = `<i class="fa-solid fa-route"></i> ${distKm.toFixed(1)} km away`;
+      }
+      card.prepend(badge);
+    });
+
+    // Keep Online Home Cell accessible at the bottom if results allow or no physical cells within radius
+    if (onlineCell && (limitedPhysical.length === 0 || limitedPhysical.length < maxResults)) {
+      onlineCell.card.style.display = 'flex';
+      onlineCell.card.style.order = String(limitedPhysical.length + 1);
+    }
+
+    if (btnResetPostcode) btnResetPostcode.style.display = 'inline-flex';
+    if (wsfSelect) wsfSelect.value = 'all';
+
+    // Update map markers
+    const mapCells = wsfCellsData.filter(c => visibleIds.has(c.id));
+    renderWsfMapMarkers(mapCells, userLoc, radiusVal);
+
+    if (wsfResultBanner && wsfResultText) {
+      wsfResultBanner.style.display = 'block';
+      const displayLoc = escapeHtml(userLoc.label || queryLabel);
+      const radiusText = radiusVal === 'all' ? 'all distances' : `${radiusVal} km`;
+
+      if (limitedPhysical.length === 0) {
+        const absoluteClosest = physicalWithDistances[0];
+        wsfResultText.innerHTML = `No physical WSF centres found within <strong>${radiusText}</strong> of <strong>"${displayLoc}"</strong>. Closest is <strong>${escapeHtml(absoluteClosest.title)}</strong> (${absoluteClosest.distKm.toFixed(1)} km away) — increase Search radius or join our Online Cell.`;
+      } else {
+        const nearestDist = limitedPhysical[0].distKm.toFixed(1);
+        wsfResultText.innerHTML = `Showing <strong>${limitedPhysical.length}</strong> worship centre${limitedPhysical.length === 1 ? '' : 's'} within <strong>${radiusText}</strong> of <strong>"${displayLoc}"</strong> (Closest: <strong>${nearestDist} km</strong>).`;
+      }
+    }
+  }
+
+  async function performPostcodeSearch(query) {
+    const trimmed = (query || '').trim();
+    if (!trimmed) {
+      resetWsfFilter();
+      return;
+    }
+    if (wsfResultBanner && wsfResultText) {
+      wsfResultBanner.style.display = 'block';
+      wsfResultText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Searching closest worship centres near <strong>"${escapeHtml(trimmed)}"</strong>...`;
+    }
+    const resolved = await resolveSearchLocation(trimmed);
+    applyLocatorResults(resolved, trimmed);
+  }
+
   function resetWsfFilter() {
+    activeUserLocation = null;
     if (wsfPostcodeInput) wsfPostcodeInput.value = '';
+    if (wsfRadiusSelect) wsfRadiusSelect.value = '50';
+    if (wsfResultsLimitSelect) wsfResultsLimitSelect.value = '25';
     if (wsfSelect) wsfSelect.value = 'all';
     if (wsfResultBanner) wsfResultBanner.style.display = 'none';
-    
-    wsfCards.forEach(card => {
-      card.style.display = 'block';
-      card.style.order = '0';
-      card.querySelectorAll('.badge-nearest').forEach(b => b.remove());
+    if (btnResetPostcode) btnResetPostcode.style.display = 'none';
+
+    wsfCellsData.forEach(c => {
+      c.card.style.display = 'flex';
+      c.card.style.order = '0';
+      c.card.classList.remove('wsf-card-active');
+      c.card.querySelectorAll('.badge-nearest').forEach(b => b.remove());
     });
+
+    renderWsfMapMarkers(wsfCellsData.filter(c => !c.isOnline), null, null);
   }
 
   if (wsfPostcodeForm) {
     wsfPostcodeForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!wsfPostcodeInput?.value.trim()) {
+        showToast('Please enter a postcode, street, or area in "Your location".');
+        wsfPostcodeInput?.focus();
+        return;
+      }
       performPostcodeSearch(wsfPostcodeInput.value);
     });
-
-    if (wsfPostcodeInput) {
-      wsfPostcodeInput.addEventListener('input', () => {
-        if (!wsfPostcodeInput.value.trim()) {
-          resetWsfFilter();
-        } else {
-          performPostcodeSearch(wsfPostcodeInput.value);
-        }
-      });
-    }
   }
+
+  [wsfRadiusSelect, wsfResultsLimitSelect].forEach(sel => {
+    sel?.addEventListener('change', () => {
+      if (activeUserLocation) {
+        applyLocatorResults(activeUserLocation, wsfPostcodeInput?.value || activeUserLocation.label);
+      } else if (wsfPostcodeInput?.value.trim()) {
+        performPostcodeSearch(wsfPostcodeInput.value);
+      }
+    });
+  });
+
+  btnUseMyLocation?.addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      showToast('Geolocation is not supported by your browser.');
+      return;
+    }
+    const icon = btnUseMyLocation.querySelector('i');
+    if (icon) icon.className = 'fa-solid fa-spinner fa-spin';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (icon) icon.className = 'fa-solid fa-location-crosshairs';
+        if (wsfPostcodeInput) wsfPostcodeInput.value = 'My Current Location';
+        applyLocatorResults({
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude,
+          label: 'Your Current Location',
+          outcode: ''
+        }, '');
+      },
+      () => {
+        if (icon) icon.className = 'fa-solid fa-location-crosshairs';
+        showToast('Unable to access your location. Please enter your postcode or area instead.');
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  });
 
   if (wsfSelect) {
     wsfSelect.addEventListener('change', () => {
       const area = wsfSelect.value;
-      if (wsfResultBanner) wsfResultBanner.style.display = 'none';
+      activeUserLocation = null;
       if (wsfPostcodeInput) wsfPostcodeInput.value = '';
+      if (wsfResultBanner) wsfResultBanner.style.display = area === 'all' ? 'none' : 'block';
+      if (btnResetPostcode) btnResetPostcode.style.display = area === 'all' ? 'none' : 'inline-flex';
 
-      wsfCards.forEach(card => {
-        card.querySelectorAll('.badge-nearest').forEach(b => b.remove());
-        card.style.order = '0';
-        if (area === 'all' || card.dataset.area === area) {
-          card.style.display = 'block';
+      const matchingPhysical = [];
+      wsfCellsData.forEach(cell => {
+        cell.card.querySelectorAll('.badge-nearest').forEach(b => b.remove());
+        cell.card.classList.remove('wsf-card-active');
+        cell.card.style.order = '0';
+        if (area === 'all' || cell.area === area) {
+          cell.card.style.display = 'flex';
+          if (!cell.isOnline) matchingPhysical.push(cell);
         } else {
-          card.style.display = 'none';
+          cell.card.style.display = 'none';
         }
       });
+
+      if (area !== 'all' && wsfResultText) {
+        const selectedLabel = wsfSelect.options[wsfSelect.selectedIndex]?.text || area;
+        wsfResultText.innerHTML = `Filtering WSF centres by <strong>${escapeHtml(selectedLabel)}</strong>.`;
+      }
+
+      renderWsfMapMarkers(
+        area === 'all' ? wsfCellsData.filter(c => !c.isOnline) : matchingPhysical,
+        null,
+        null
+      );
     });
   }
+
+  document.querySelectorAll('.btnLocateCell').forEach(btn => {
+    btn.addEventListener('click', () => {
+      focusCellOnMap(btn.dataset.cellId);
+    });
+  });
 
   if (btnResetPostcode) {
     btnResetPostcode.addEventListener('click', resetWsfFilter);
   }
+
+  initWsfMap();
 
 
   // --- 8. Bank Transfer Details Copy Tool ---
@@ -621,7 +968,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Trigger buttons
-  document.getElementById('btnFirstTimerNav')?.addEventListener('click', () => openModal(firstTimerModal));
   document.getElementById('btnFirstTimerAbout')?.addEventListener('click', () => openModal(firstTimerModal));
   
   document.getElementById('btnPrayerHero')?.addEventListener('click', () => openModal(prayerModal));
@@ -691,15 +1037,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
   
-  document.getElementById('btnSubmitTestimony')?.addEventListener('click', () => openModal(testimonyModal));
   document.getElementById('btnWatchLiveHero')?.addEventListener('click', () => {
     document.getElementById('media')?.scrollIntoView({ behavior: 'smooth' });
-  });
-
-  document.querySelectorAll('.btnConnectCell').forEach(btn => {
-    btn.addEventListener('click', () => {
-      openModal(firstTimerModal);
-    });
   });
 
   document.querySelectorAll('.btnServiceReminder').forEach(btn => {
@@ -722,6 +1061,27 @@ document.addEventListener('DOMContentLoaded', () => {
         closeModal(modal);
       }
     });
+  });
+
+  // Image lightbox popout
+  const imageLightboxModal = document.getElementById('imageLightboxModal');
+  const lightboxImage = document.getElementById('lightboxImage');
+  const lightboxCaption = document.getElementById('lightboxCaption');
+
+  document.querySelectorAll('.unit-image-clickable').forEach(img => {
+    img.addEventListener('click', () => {
+      if (!imageLightboxModal || !lightboxImage) return;
+      lightboxImage.src = img.src;
+      lightboxImage.alt = img.alt || '';
+      if (lightboxCaption) lightboxCaption.textContent = img.alt || '';
+      openModal(imageLightboxModal);
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && imageLightboxModal?.classList.contains('active')) {
+      closeModal(imageLightboxModal);
+    }
   });
 
   // ====================================================================

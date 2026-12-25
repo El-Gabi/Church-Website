@@ -25,9 +25,10 @@
     };
   </script>
 
-  <!-- Supabase JS Client SDK -->
+  <!-- Supabase JS Client SDK & Leaflet Map -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="/style.css?v=5">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="/style.css?v=6">
 </head>
 
 <body>
@@ -71,8 +72,10 @@
       </nav>
 
       <div class="nav-actions">
-        <button class="btn btn-primary" id="btnFirstTimerNav"><i class="fa-solid fa-user-plus"></i>
-          I'm&nbsp;New&nbsp;Here</button>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSd47WBz36NlKgiGGeeKZVg7iLZcXoWlw56Hs8utqp5HUnOmmw/viewform?usp=dialog"
+          target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="btnFirstTimerNav"><i
+            class="fa-solid fa-user-plus"></i>
+          I'm&nbsp;New&nbsp;Here</a>
         <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle Navigation">
           <i class="fa-solid fa-bars"></i>
         </button>
@@ -673,244 +676,344 @@
       </div>
 
       <div class="text-center margin-top-lg">
-        <button class="btn btn-primary btn-lg" id="btnSubmitTestimony"><i class="fa-solid fa-bullhorn"></i> Share Your
-          Praise Report</button>
+        <a href="https://form.svhrt.com/6a7848a8a00a75349c52c3f6" target="_blank" rel="noopener noreferrer"
+          class="btn btn-primary btn-lg" id="btnSubmitTestimony"><i class="fa-solid fa-bullhorn"></i> Share Your
+          Praise Report</a>
       </div>
     </div>
   </section>
 
-  <!-- Winners Satellite Fellowship (WSF) Locator -->
+  <!-- Winners Satellite Fellowship (WSF) Centre Locator -->
   <section class="section-padding bg-light" id="wsf">
     <div class="container">
       <div class="section-header text-center">
-        <span class="sub-heading-red">COMMUNITY FELLOWSHIP</span>
-        <h2 class="section-title">Winners Satellite Fellowship (WSF)</h2>
-        <p class="section-desc">Connect with a home cell near you in Middlesbrough every Saturday @ 5:00 PM - 6:00 PM.
+        <span class="sub-heading-red">WSF CENTRE LOCATOR</span>
+        <h2 class="section-title wsf-locator-title">SEARCH FOR THE CLOSEST <span class="highlight-red">WORSHIP CENTRE</span> TO YOU</h2>
+        <p class="section-desc wsf-locator-desc">
+          If you are unable to reach your WSF center, please call the WSF Secretariat on
+          <a href="tel:07871796596" class="wsf-pastor-phone">07871796596</a> for further assistance.
         </p>
       </div>
 
-      <!-- WSF Postcode & Region Search Wrapper -->
-      <div class="wsf-search-wrapper">
-        <!-- Postcode Search Form -->
-        <form class="wsf-postcode-box" id="wsfPostcodeForm">
-          <div class="postcode-input-group">
-            <i class="fa-solid fa-location-crosshairs postcode-icon"></i>
-            <input type="text" id="wsfPostcodeInput"
-              placeholder="Enter your UK Postcode (e.g. TS1 4NX, TS5 4NY, TS3)..." aria-label="Enter your postcode">
-            <button type="submit" class="btn btn-primary btn-postcode-search" id="btnSearchPostcode">
-              <i class="fa-solid fa-magnifying-glass"></i> Find Cell
-            </button>
-          </div>
-        </form>
+      <!-- WSF Centre Locator Search Panel & Interactive Map -->
+      <div class="wsf-locator-panel">
+        <div class="wsf-locator-card">
+          <form class="wsf-locator-form" id="wsfPostcodeForm">
+            <div class="wsf-form-group">
+              <label for="wsfPostcodeInput">Your location</label>
+              <div class="wsf-input-with-geo">
+                <input type="text" id="wsfPostcodeInput"
+                  placeholder="Enter postcode or area (e.g. TS1 4NX, Acklam, TS6)"
+                  aria-label="Your location">
+                <button type="button" id="btnUseMyLocation" class="btn-geo-locate"
+                  title="Use my current location" aria-label="Use my current location">
+                  <i class="fa-solid fa-location-crosshairs"></i>
+                </button>
+              </div>
+            </div>
 
-        <div class="wsf-filter-row">
-          <span class="filter-label">or filter by region:</span>
-          <div class="wsf-search-box">
-            <i class="fa-solid fa-filter"></i>
-            <select id="wsfLocationSelect">
-              <option value="all">All Home Cells (15 Locations)...</option>
-              <option value="ts1">Middlesbrough Central (TS1)</option>
-              <option value="ts3">Middlesbrough East / TS3</option>
-              <option value="acklam">Acklam & TS5</option>
-              <option value="thornaby">Thornaby & Stockton (TS17 / TS19)</option>
-              <option value="billingham">Billingham (TS23)</option>
-              <option value="southbank">South Bank (TS6)</option>
-              <option value="darlington">Darlington (DL1)</option>
-              <option value="online">Online Cell (MS Teams)</option>
-            </select>
+            <div class="wsf-controls-row">
+              <div class="wsf-form-group">
+                <label for="wsfRadiusSelect">Search radius</label>
+                <div class="wsf-select-wrap">
+                  <select id="wsfRadiusSelect" aria-label="Search radius">
+                    <option value="5">5 km</option>
+                    <option value="10">10 km</option>
+                    <option value="25">25 km</option>
+                    <option value="50" selected>50 km</option>
+                    <option value="100">100 km</option>
+                    <option value="all">Any distance</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="wsf-form-group">
+                <label for="wsfResultsLimitSelect">Results</label>
+                <div class="wsf-select-wrap">
+                  <select id="wsfResultsLimitSelect" aria-label="Number of results">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="15">15</option>
+                    <option value="25" selected>25</option>
+                    <option value="all">All</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="wsf-locator-actions">
+              <button type="submit" class="btn-wsf-search" id="btnSearchPostcode">
+                Search
+              </button>
+              <button type="button" id="btnResetPostcode" class="btn-wsf-reset" style="display: none;">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+              </button>
+            </div>
+          </form>
+
+          <div class="wsf-quick-area">
+            <label for="wsfLocationSelect">Or browse by area:</label>
+            <div class="wsf-search-box">
+              <i class="fa-solid fa-filter"></i>
+              <select id="wsfLocationSelect" aria-label="Filter by region">
+                <option value="all">All Home Cells (15 Locations)</option>
+                <option value="ts1">Middlesbrough Central (TS1)</option>
+                <option value="ts3">Middlesbrough East / TS3</option>
+                <option value="acklam">Acklam &amp; TS5</option>
+                <option value="thornaby">Thornaby &amp; Stockton (TS17 / TS19)</option>
+                <option value="billingham">Billingham (TS23)</option>
+                <option value="southbank">South Bank (TS6)</option>
+                <option value="darlington">Darlington (DL1)</option>
+                <option value="online">Online Cell (MS Teams)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Postcode Search Result Feedback Banner -->
+          <div id="wsfSearchResultBanner" class="wsf-result-banner" style="display: none;">
+            <div class="result-banner-content">
+              <div>
+                <i class="fa-solid fa-compass"></i>
+                <span id="wsfResultText">Showing home cells near <strong>TS1 4NX</strong></span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Postcode Search Result Feedback Banner -->
-        <div id="wsfSearchResultBanner" class="wsf-result-banner" style="display: none;">
-          <div class="result-banner-content">
-            <div>
-              <i class="fa-solid fa-compass"></i>
-              <span id="wsfResultText">Showing home cells near <strong>TS1 4NX</strong></span>
-            </div>
-            <button type="button" id="btnResetPostcode" class="btn-text-reset"><i class="fa-solid fa-xmark"></i> Clear
-              Search</button>
-          </div>
+        <!-- Interactive Map -->
+        <div class="wsf-map-card">
+          <div id="wsfMap" class="wsf-map-canvas" aria-label="Interactive WSF Worship Centres Map"></div>
         </div>
       </div>
 
       <div class="wsf-grid" id="wsfGrid">
         <!-- 1. Anointed Home Cell -->
-        <div class="wsf-card" data-area="darlington" data-postcode="DL1 1UP" data-outcode="DL1" data-lat="54.527"
-          data-lon="-1.555">
+        <div class="wsf-card" data-cell-id="1" data-area="darlington" data-postcode="DL1 1UP" data-outcode="DL1"
+          data-lat="54.532375" data-lon="-1.552362">
           <div class="wsf-icon"><i class="fa-solid fa-fire"></i></div>
           <h4>1. Anointed Home Cell</h4>
-          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> Flat, 22 High Northgate, Darlington (DL1 1UP)
-          </p>
+          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> Darlington (DL1 1UP)</p>
           <p class="wsf-time"><i class="fa-regular fa-clock"></i> Saturdays @ 5:00 PM - 6:00 PM</p>
           <p class="wsf-host"><strong>Fellowship Center:</strong> Darlington Area Cell</p>
-          <button class="btn btn-sm btn-outline-dark btnConnectCell" data-cell="Anointed Home Cell">Contact Cell
-            Leader</button>
+          <div class="wsf-card-actions">
+            <a href="tel:07871796596" class="btn btn-sm btn-outline-dark btnConnectCell"
+              data-cell="Anointed Home Cell">Contact Cell Leader</a>
+            <button type="button" class="btn btn-sm btn-map-focus btnLocateCell" data-cell-id="1"
+              title="Show on map"><i class="fa-solid fa-map-pin"></i> Map</button>
+          </div>
         </div>
 
         <!-- 2. Breakthrough Home Cell -->
-        <div class="wsf-card" data-area="ts1" data-postcode="TS1 4NX" data-outcode="TS1" data-lat="54.576"
-          data-lon="-1.234">
+        <div class="wsf-card" data-cell-id="2" data-area="ts1" data-postcode="TS1 4NX" data-outcode="TS1"
+          data-lat="54.567584" data-lon="-1.245712">
           <div class="wsf-icon"><i class="fa-solid fa-bolt"></i></div>
           <h4>2. Breakthrough Home Cell</h4>
-          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> 30 Warwick Street, Middlesbrough (TS1 4NX)</p>
+          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> Middlesbrough (TS1 4NX)</p>
           <p class="wsf-time"><i class="fa-regular fa-clock"></i> Saturdays @ 5:00 PM - 6:00 PM</p>
           <p class="wsf-host"><strong>Fellowship Center:</strong> TS1 Central Cell</p>
-          <button class="btn btn-sm btn-outline-dark btnConnectCell" data-cell="Breakthrough Home Cell">Contact Cell
-            Leader</button>
+          <div class="wsf-card-actions">
+            <a href="tel:07871796596" class="btn btn-sm btn-outline-dark btnConnectCell"
+              data-cell="Breakthrough Home Cell">Contact Cell Leader</a>
+            <button type="button" class="btn btn-sm btn-map-focus btnLocateCell" data-cell-id="2"
+              title="Show on map"><i class="fa-solid fa-map-pin"></i> Map</button>
+          </div>
         </div>
 
         <!-- 3. Dominion Home Cell -->
-        <div class="wsf-card" data-area="ts3" data-postcode="TS3 6PW" data-outcode="TS3" data-lat="54.571"
-          data-lon="-1.219">
+        <div class="wsf-card" data-cell-id="3" data-area="ts3" data-postcode="TS3 6PW" data-outcode="TS3"
+          data-lat="54.569910" data-lon="-1.206057">
           <div class="wsf-icon"><i class="fa-solid fa-chess-king"></i></div>
           <h4>3. Dominion Home Cell</h4>
-          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> 4 Kindersley Street, Middlesbrough (TS3 6PW)
-          </p>
+          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> Middlesbrough (TS3 6PW)</p>
           <p class="wsf-time"><i class="fa-regular fa-clock"></i> Saturdays @ 5:00 PM - 6:00 PM</p>
           <p class="wsf-host"><strong>Fellowship Center:</strong> TS3 Kindersley</p>
-          <button class="btn btn-sm btn-outline-dark btnConnectCell" data-cell="Dominion Home Cell">Contact Cell
-            Leader</button>
+          <div class="wsf-card-actions">
+            <a href="tel:07871796596" class="btn btn-sm btn-outline-dark btnConnectCell"
+              data-cell="Dominion Home Cell">Contact Cell Leader</a>
+            <button type="button" class="btn btn-sm btn-map-focus btnLocateCell" data-cell-id="3"
+              title="Show on map"><i class="fa-solid fa-map-pin"></i> Map</button>
+          </div>
         </div>
 
         <!-- 4. Flourish Home Cell -->
-        <div class="wsf-card" data-area="thornaby" data-postcode="TS17 8FT" data-outcode="TS17" data-lat="54.542"
-          data-lon="-1.300">
+        <div class="wsf-card" data-cell-id="4" data-area="thornaby" data-postcode="TS17 8FT" data-outcode="TS17"
+          data-lat="54.547092" data-lon="-1.293177">
           <div class="wsf-icon"><i class="fa-solid fa-seedling"></i></div>
           <h4>4. Flourish Home Cell</h4>
-          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> 11 Blencathra Close, Thornaby (TS17 8FT)</p>
+          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> Thornaby (TS17 8FT)</p>
           <p class="wsf-time"><i class="fa-regular fa-clock"></i> Saturdays @ 5:00 PM - 6:00 PM</p>
           <p class="wsf-host"><strong>Fellowship Center:</strong> Thornaby Cell</p>
-          <button class="btn btn-sm btn-outline-dark btnConnectCell" data-cell="Flourish Home Cell">Contact Cell
-            Leader</button>
+          <div class="wsf-card-actions">
+            <a href="tel:07871796596" class="btn btn-sm btn-outline-dark btnConnectCell"
+              data-cell="Flourish Home Cell">Contact Cell Leader</a>
+            <button type="button" class="btn btn-sm btn-map-focus btnLocateCell" data-cell-id="4"
+              title="Show on map"><i class="fa-solid fa-map-pin"></i> Map</button>
+          </div>
         </div>
 
         <!-- 5. Gilead Home Cell -->
-        <div class="wsf-card" data-area="ts1" data-postcode="TS1 4PQ" data-outcode="TS1" data-lat="54.575"
-          data-lon="-1.236">
+        <div class="wsf-card" data-cell-id="5" data-area="ts1" data-postcode="TS1 4PQ" data-outcode="TS1"
+          data-lat="54.567631" data-lon="-1.246114">
           <div class="wsf-icon"><i class="fa-solid fa-heart-pulse"></i></div>
           <h4>5. Gilead Home Cell</h4>
-          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> 10 Aire Street, Middlesbrough (TS1 4PQ)</p>
+          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> Middlesbrough (TS1 4PQ)</p>
           <p class="wsf-time"><i class="fa-regular fa-clock"></i> Saturdays @ 5:00 PM - 6:00 PM</p>
           <p class="wsf-host"><strong>Fellowship Center:</strong> TS1 Middlesbrough</p>
-          <button class="btn btn-sm btn-outline-dark btnConnectCell" data-cell="Gilead Home Cell">Contact Cell
-            Leader</button>
+          <div class="wsf-card-actions">
+            <a href="tel:07871796596" class="btn btn-sm btn-outline-dark btnConnectCell"
+              data-cell="Gilead Home Cell">Contact Cell Leader</a>
+            <button type="button" class="btn btn-sm btn-map-focus btnLocateCell" data-cell-id="5"
+              title="Show on map"><i class="fa-solid fa-map-pin"></i> Map</button>
+          </div>
         </div>
 
         <!-- 6. Glory Home Cell -->
-        <div class="wsf-card" data-area="ts1" data-postcode="TS1 4PR" data-outcode="TS1" data-lat="54.577"
-          data-lon="-1.232">
+        <div class="wsf-card" data-cell-id="6" data-area="ts1" data-postcode="TS1 4PR" data-outcode="TS1"
+          data-lat="54.567972" data-lon="-1.247515">
           <div class="wsf-icon"><i class="fa-solid fa-sun"></i></div>
           <h4>6. Glory Home Cell</h4>
-          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> 85 Harford Street, Middlesbrough (TS1 4PR)</p>
+          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> Middlesbrough (TS1 4PR)</p>
           <p class="wsf-time"><i class="fa-regular fa-clock"></i> Saturdays @ 5:00 PM - 6:00 PM</p>
           <p class="wsf-host"><strong>Fellowship Center:</strong> TS1 Harford Cell</p>
-          <button class="btn btn-sm btn-outline-dark btnConnectCell" data-cell="Glory Home Cell">Contact Cell
-            Leader</button>
+          <div class="wsf-card-actions">
+            <a href="tel:07871796596" class="btn btn-sm btn-outline-dark btnConnectCell"
+              data-cell="Glory Home Cell">Contact Cell Leader</a>
+            <button type="button" class="btn btn-sm btn-map-focus btnLocateCell" data-cell-id="6"
+              title="Show on map"><i class="fa-solid fa-map-pin"></i> Map</button>
+          </div>
         </div>
 
         <!-- 7. Highway Home Cell -->
-        <div class="wsf-card" data-area="thornaby" data-postcode="TS19 8GG" data-outcode="TS19" data-lat="54.580"
-          data-lon="-1.332">
+        <div class="wsf-card" data-cell-id="7" data-area="thornaby" data-postcode="TS19 8GG" data-outcode="TS19"
+          data-lat="54.592563" data-lon="-1.357313">
           <div class="wsf-icon"><i class="fa-solid fa-route"></i></div>
           <h4>7. Highway Home Cell</h4>
-          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> 30 Watering Drive, Summerville Quarters (TS19
-            8GG)</p>
+          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> Summerville Quarters (TS19 8GG)</p>
           <p class="wsf-time"><i class="fa-regular fa-clock"></i> Saturdays @ 5:00 PM - 6:00 PM</p>
           <p class="wsf-host"><strong>Fellowship Center:</strong> Summerville Quarters</p>
-          <button class="btn btn-sm btn-outline-dark btnConnectCell" data-cell="Highway Home Cell">Contact Cell
-            Leader</button>
+          <div class="wsf-card-actions">
+            <a href="tel:07871796596" class="btn btn-sm btn-outline-dark btnConnectCell"
+              data-cell="Highway Home Cell">Contact Cell Leader</a>
+            <button type="button" class="btn btn-sm btn-map-focus btnLocateCell" data-cell-id="7"
+              title="Show on map"><i class="fa-solid fa-map-pin"></i> Map</button>
+          </div>
         </div>
 
         <!-- 8. Honour Home Cell -->
-        <div class="wsf-card" data-area="ts3" data-postcode="TS3 0RA" data-outcode="TS3" data-lat="54.568"
-          data-lon="-1.205">
+        <div class="wsf-card" data-cell-id="8" data-area="ts3" data-postcode="TS3 0RA" data-outcode="TS3"
+          data-lat="54.553676" data-lon="-1.177319">
           <div class="wsf-icon"><i class="fa-solid fa-crown"></i></div>
           <h4>8. Honour Home Cell</h4>
-          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> 44 Midville Walk (TS3 0RA)</p>
+          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> Middlesbrough (TS3 0RA)</p>
           <p class="wsf-time"><i class="fa-regular fa-clock"></i> Saturdays @ 5:00 PM - 6:00 PM</p>
           <p class="wsf-host"><strong>Fellowship Center:</strong> TS3 Midville</p>
-          <button class="btn btn-sm btn-outline-dark btnConnectCell" data-cell="Honour Home Cell">Contact Cell
-            Leader</button>
+          <div class="wsf-card-actions">
+            <a href="tel:07871796596" class="btn btn-sm btn-outline-dark btnConnectCell"
+              data-cell="Honour Home Cell">Contact Cell Leader</a>
+            <button type="button" class="btn btn-sm btn-map-focus btnLocateCell" data-cell-id="8"
+              title="Show on map"><i class="fa-solid fa-map-pin"></i> Map</button>
+          </div>
         </div>
 
         <!-- 9. Hope Home Cell -->
-        <div class="wsf-card" data-area="acklam" data-postcode="TS5 4NY" data-outcode="TS5" data-lat="54.548"
-          data-lon="-1.246">
+        <div class="wsf-card" data-cell-id="9" data-area="acklam" data-postcode="TS5 4NY" data-outcode="TS5"
+          data-lat="54.558771" data-lon="-1.265250">
           <div class="wsf-icon"><i class="fa-solid fa-anchor"></i></div>
           <h4>9. Hope Home Cell</h4>
-          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> 28 Henwood Close, Acklam (TS5 4NY)</p>
+          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> Acklam (TS5 4NY)</p>
           <p class="wsf-time"><i class="fa-regular fa-clock"></i> Saturdays @ 5:00 PM - 6:00 PM</p>
           <p class="wsf-host"><strong>Fellowship Center:</strong> Acklam TS5</p>
-          <button class="btn btn-sm btn-outline-dark btnConnectCell" data-cell="Hope Home Cell">Contact Cell
-            Leader</button>
+          <div class="wsf-card-actions">
+            <a href="tel:07871796596" class="btn btn-sm btn-outline-dark btnConnectCell"
+              data-cell="Hope Home Cell">Contact Cell Leader</a>
+            <button type="button" class="btn btn-sm btn-map-focus btnLocateCell" data-cell-id="9"
+              title="Show on map"><i class="fa-solid fa-map-pin"></i> Map</button>
+          </div>
         </div>
 
         <!-- 10. Mercy Home Cell -->
-        <div class="wsf-card" data-area="ts1" data-postcode="TS1 3HB" data-outcode="TS1" data-lat="54.572"
-          data-lon="-1.230">
+        <div class="wsf-card" data-cell-id="10" data-area="ts1" data-postcode="TS1 3HB" data-outcode="TS1"
+          data-lat="54.569963" data-lon="-1.229629">
           <div class="wsf-icon"><i class="fa-solid fa-hand-holding-heart"></i></div>
           <h4>10. Mercy Home Cell</h4>
-          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> 145 Southfield Road, Middlesbrough (TS1 3HB)
-          </p>
+          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> Middlesbrough (TS1 3HB)</p>
           <p class="wsf-time"><i class="fa-regular fa-clock"></i> Saturdays @ 5:00 PM - 6:00 PM</p>
           <p class="wsf-host"><strong>Fellowship Center:</strong> Southfield Road TS1</p>
-          <button class="btn btn-sm btn-outline-dark btnConnectCell" data-cell="Mercy Home Cell">Contact Cell
-            Leader</button>
+          <div class="wsf-card-actions">
+            <a href="tel:07871796596" class="btn btn-sm btn-outline-dark btnConnectCell"
+              data-cell="Mercy Home Cell">Contact Cell Leader</a>
+            <button type="button" class="btn btn-sm btn-map-focus btnLocateCell" data-cell-id="10"
+              title="Show on map"><i class="fa-solid fa-map-pin"></i> Map</button>
+          </div>
         </div>
 
         <!-- 11. New Era Home Cell -->
-        <div class="wsf-card" data-area="billingham" data-postcode="TS23 3TJ" data-outcode="TS23" data-lat="54.608"
-          data-lon="-1.285">
+        <div class="wsf-card" data-cell-id="11" data-area="billingham" data-postcode="TS23 3TJ" data-outcode="TS23"
+          data-lat="54.608196" data-lon="-1.278234">
           <div class="wsf-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
           <h4>11. New Era Home Cell</h4>
-          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> 23 Leeholme Garden, Billingham (TS23 3TJ)</p>
+          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> Billingham (TS23 3TJ)</p>
           <p class="wsf-time"><i class="fa-regular fa-clock"></i> Saturdays @ 5:00 PM - 6:00 PM</p>
           <p class="wsf-host"><strong>Fellowship Center:</strong> Billingham Cell</p>
-          <button class="btn btn-sm btn-outline-dark btnConnectCell" data-cell="New Era Home Cell">Contact Cell
-            Leader</button>
+          <div class="wsf-card-actions">
+            <a href="tel:07871796596" class="btn btn-sm btn-outline-dark btnConnectCell"
+              data-cell="New Era Home Cell">Contact Cell Leader</a>
+            <button type="button" class="btn btn-sm btn-map-focus btnLocateCell" data-cell-id="11"
+              title="Show on map"><i class="fa-solid fa-map-pin"></i> Map</button>
+          </div>
         </div>
 
         <!-- 12. Solution Home Cell -->
-        <div class="wsf-card" data-area="ts3" data-postcode="TS3 8HL" data-outcode="TS3" data-lat="54.566"
-          data-lon="-1.200">
+        <div class="wsf-card" data-cell-id="12" data-area="ts3" data-postcode="TS3 8HL" data-outcode="TS3"
+          data-lat="54.567006" data-lon="-1.204520">
           <div class="wsf-icon"><i class="fa-solid fa-key"></i></div>
           <h4>12. Solution Home Cell</h4>
-          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> 14 Arundel Green (TS3 8HL)</p>
+          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> Middlesbrough (TS3 8HL)</p>
           <p class="wsf-time"><i class="fa-regular fa-clock"></i> Saturdays @ 5:00 PM - 6:00 PM</p>
           <p class="wsf-host"><strong>Fellowship Center:</strong> TS3 Arundel</p>
-          <button class="btn btn-sm btn-outline-dark btnConnectCell" data-cell="Solution Home Cell">Contact Cell
-            Leader</button>
+          <div class="wsf-card-actions">
+            <a href="tel:07871796596" class="btn btn-sm btn-outline-dark btnConnectCell"
+              data-cell="Solution Home Cell">Contact Cell Leader</a>
+            <button type="button" class="btn btn-sm btn-map-focus btnLocateCell" data-cell-id="12"
+              title="Show on map"><i class="fa-solid fa-map-pin"></i> Map</button>
+          </div>
         </div>
 
         <!-- 13. Victory Home Cell -->
-        <div class="wsf-card" data-area="southbank" data-postcode="TS6 6SH" data-outcode="TS6" data-lat="54.565"
-          data-lon="-1.162">
+        <div class="wsf-card" data-cell-id="13" data-area="southbank" data-postcode="TS6 6SH" data-outcode="TS6"
+          data-lat="54.577876" data-lon="-1.171773">
           <div class="wsf-icon"><i class="fa-solid fa-trophy"></i></div>
           <h4>13. Victory Home Cell</h4>
-          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> 7 Stephens Road, South Bank, Middlesbrough
-            (TS6 6SH)</p>
+          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> South Bank, Middlesbrough (TS6 6SH)</p>
           <p class="wsf-time"><i class="fa-regular fa-clock"></i> Saturdays @ 5:00 PM - 6:00 PM</p>
           <p class="wsf-host"><strong>Fellowship Center:</strong> South Bank TS6</p>
-          <button class="btn btn-sm btn-outline-dark btnConnectCell" data-cell="Victory Home Cell">Contact Cell
-            Leader</button>
+          <div class="wsf-card-actions">
+            <a href="tel:07871796596" class="btn btn-sm btn-outline-dark btnConnectCell"
+              data-cell="Victory Home Cell">Contact Cell Leader</a>
+            <button type="button" class="btn btn-sm btn-map-focus btnLocateCell" data-cell-id="13"
+              title="Show on map"><i class="fa-solid fa-map-pin"></i> Map</button>
+          </div>
         </div>
 
         <!-- 14. Wonders Home Cell -->
-        <div class="wsf-card" data-area="ts3" data-postcode="TS3 8JZ" data-outcode="TS3" data-lat="54.569"
-          data-lon="-1.198">
+        <div class="wsf-card" data-cell-id="14" data-area="ts3" data-postcode="TS3 8JZ" data-outcode="TS3"
+          data-lat="54.564953" data-lon="-1.198528">
           <div class="wsf-icon"><i class="fa-solid fa-star"></i></div>
           <h4>14. Wonders Home Cell</h4>
-          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> 96 Cottingham Drive, Middlesbrough (TS3 8JZ)
-          </p>
+          <p class="wsf-address"><i class="fa-solid fa-location-dot"></i> Middlesbrough (TS3 8JZ)</p>
           <p class="wsf-time"><i class="fa-regular fa-clock"></i> Saturdays @ 5:00 PM - 6:00 PM</p>
           <p class="wsf-host"><strong>Fellowship Center:</strong> TS3 Cottingham</p>
-          <button class="btn btn-sm btn-outline-dark btnConnectCell" data-cell="Wonders Home Cell">Contact Cell
-            Leader</button>
+          <div class="wsf-card-actions">
+            <a href="tel:07871796596" class="btn btn-sm btn-outline-dark btnConnectCell"
+              data-cell="Wonders Home Cell">Contact Cell Leader</a>
+            <button type="button" class="btn btn-sm btn-map-focus btnLocateCell" data-cell-id="14"
+              title="Show on map"><i class="fa-solid fa-map-pin"></i> Map</button>
+          </div>
         </div>
 
         <!-- 15. Faith Home Cell (Online) -->
-        <div class="wsf-card" data-area="online" data-postcode="ONLINE" data-outcode="ONLINE" data-lat="0" data-lon="0">
+        <div class="wsf-card" data-cell-id="15" data-area="online" data-postcode="ONLINE" data-outcode="ONLINE"
+          data-lat="0" data-lon="0">
           <div class="wsf-icon"><i class="fa-solid fa-laptop-code"></i></div>
           <h4>15. Faith Home Cell (Online)</h4>
           <p class="wsf-address"><i class="fa-solid fa-video"></i> Microsoft Teams Platform</p>
@@ -1028,6 +1131,10 @@
           <h3>Gilead (Medical Team)</h3>
           <p class="unit-desc">Providing first aid, emergency medical care, health awareness, and wellbeing support
             during all church services and events.</p>
+          <div class="unit-image-wrap">
+            <img src="/images/gilead_medical.jpg" alt="Gilead Medical Unit Team" class="unit-image unit-image-clickable"
+              loading="lazy" title="Click to enlarge">
+          </div>
         </div>
 
         <!-- 2. Children's Church -->
@@ -1060,6 +1167,10 @@
           <h3>Ushering Unit</h3>
           <p class="unit-desc">Maintaining order, seating worshippers warmly, assisting guests, and ensuring seamless
             service flow with grace and dignity.</p>
+          <div class="unit-image-wrap">
+            <img src="/images/ushering_unit.jpg" alt="Ushering Unit Team" class="unit-image unit-image-clickable"
+              loading="lazy" title="Click to enlarge">
+          </div>
         </div>
 
         <!-- 6. Technical & Media -->
@@ -1092,6 +1203,10 @@
           <h3>Security & Protocol</h3>
           <p class="unit-desc">Ensuring the safety, security, vehicle parking management, and protocol operations for
             all church attendees and ministers.</p>
+          <div class="unit-image-wrap">
+            <img src="/images/security_protocol.jpg" alt="Security & Protocol Team"
+              class="unit-image unit-image-clickable" loading="lazy" title="Click to enlarge">
+          </div>
         </div>
 
         <!-- 10. Decoration Unit -->
@@ -1910,12 +2025,22 @@
     </div>
   </div>
 
+  <!-- Image Lightbox Modal -->
+  <div class="modal-backdrop image-lightbox-modal" id="imageLightboxModal" aria-hidden="true">
+    <div class="image-lightbox-card">
+      <button type="button" class="modal-close image-lightbox-close" aria-label="Close image preview">&times;</button>
+      <img src="" alt="" id="lightboxImage" class="image-lightbox-img">
+      <p class="image-lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
   <!-- Toast Notification element -->
   <div class="toast" id="toast">
     <i class="fa-solid fa-circle-check"></i> <span id="toastMsg">Action completed successfully!</span>
   </div>
 
-  <script type="module" src="/main.js?v=3"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="/main.js?v=4"></script>
 </body>
 
 </html>
