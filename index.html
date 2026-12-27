@@ -28,7 +28,7 @@
   <!-- Supabase JS Client SDK & Leaflet Map -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="/style.css?v=6">
+  <link rel="stylesheet" href="/style.css?v=7">
 </head>
 
 <body>
@@ -1159,6 +1159,10 @@
           <h3>Choir (Winners Voice)</h3>
           <p class="unit-desc">Leading the congregation in high praise, glorious worship, and ministration of anointed
             songs that usher in God's presence.</p>
+          <div class="unit-image-wrap">
+            <img src="/images/choir_winners_voice.jpg" alt="Choir (Winners Voice) Team"
+              class="unit-image unit-image-clickable" loading="lazy" title="Click to enlarge">
+          </div>
         </div>
 
         <!-- 5. Ushering Unit -->
@@ -1429,10 +1433,6 @@
           <a href="#" class="linkOpenPrivacy" style="color: rgba(255,255,255,0.7); text-decoration: underline;">Privacy
             Policy</a>
         </p>
-        <a href="#" id="btnOpenStaffPortal"
-          style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.85rem; transition: color 0.3s;">
-          <i class="fa-solid fa-shield-halved"></i> Staff Portal
-        </a>
       </div>
     </div>
   </footer>
@@ -1843,70 +1843,6 @@
         </div>
 
       </div>
-    </div>
-  </div>
-
-  <!-- Modal 7: Staff Portal & Submissions Dashboard Modal (MFA Protected) -->
-  <div class="modal-backdrop" id="staffPortalModal">
-    <div class="modal-card modal-card-admin" style="max-width: 750px;">
-      <button class="modal-close btnCloseModal">&times;</button>
-
-      <!-- Staff Auth Section (Login) -->
-      <div id="staffAuthSection">
-        <div class="admin-modal-header text-center">
-          <i class="fa-solid fa-shield-halved modal-icon-red"
-            style="font-size: 2.5rem; color: #8b0000; margin-bottom: 10px;"></i>
-          <h3>Church Staff Portal</h3>
-          <p>Protected Access to Supabase Submissions (Contact, Welcome, Praise Reports)</p>
-        </div>
-
-        <form id="staffLoginForm" style="padding: 20px;">
-          <div class="form-group">
-            <label><i class="fa-solid fa-envelope"></i> Staff Email Address</label>
-            <input type="email" id="staffEmail" placeholder="ctrlelz0952@gmail.com" required>
-          </div>
-          <div class="form-group">
-            <label><i class="fa-solid fa-lock"></i> Password</label>
-            <input type="password" id="staffPassword" placeholder="••••••••" required>
-          </div>
-          <div id="staffAuthError" style="display: none; color: #d9534f; margin-bottom: 15px; font-weight: 500;"></div>
-          <button type="submit" class="btn btn-primary btn-block">
-            <i class="fa-solid fa-right-to-bracket"></i> Authenticate & Access Submissions
-          </button>
-        </form>
-      </div>
-
-      <!-- Staff Dashboard Section (Visible ONLY after successful Auth) -->
-      <div id="staffDashboardSection" style="display: none;">
-        <div class="admin-modal-header"
-          style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 15px;">
-          <div>
-            <h3 style="margin: 0; text-align: left;"><i class="fa-solid fa-database" style="color: #8b0000;"></i>
-              Supabase Staff Dashboard</h3>
-            <span style="font-size: 0.85rem; color: #2e7d32;"><i class="fa-solid fa-lock"></i> RLS Authenticated Session
-              Active</span>
-          </div>
-          <button type="button" class="btn btn-outline" id="btnStaffSignOut"
-            style="padding: 6px 12px; font-size: 0.85rem;">
-            <i class="fa-solid fa-right-from-bracket"></i> Sign Out
-          </button>
-        </div>
-
-        <div style="padding: 15px 0;">
-          <!-- Submissions Tab Selector -->
-          <div class="media-tabs" style="margin-bottom: 15px; display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" class="media-tab staff-tab active" data-tab="contact">Contact Messages</button>
-            <button type="button" class="media-tab staff-tab" data-tab="welcome">Welcome Cards</button>
-            <button type="button" class="media-tab staff-tab" data-tab="praise">Praise Reports</button>
-          </div>
-
-          <div id="staffSubmissionsContainer" class="admin-messages-list">
-            <div class="text-center" style="padding: 30px;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching
-              submissions via RLS...</div>
-          </div>
-        </div>
-      </div>
-
     </div>
   </div>
 
