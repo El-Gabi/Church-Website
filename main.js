@@ -1,5 +1,4 @@
 // WINNERS CHAPEL INTERNATIONAL MIDDLESBROUGH INTERACTIVE SCRIPT
-import { supabase } from './supabaseClient.js';
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -172,6 +171,144 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     });
+  }
+
+  // --- Horizontal Menu Swipe Navigation System ---
+  const pageSliderViewport = document.getElementById('pageSliderViewport');
+  const pageSliderTrack = document.getElementById('pageSliderTrack');
+  const pageSlides = Array.from(document.querySelectorAll('.page-slide'));
+  const btnPagePrev = document.getElementById('btnPagePrev');
+  const btnPageNext = document.getElementById('btnPageNext');
+  const navLinks = Array.from(document.querySelectorAll('#navMenu .nav-link'));
+  const sectionIds = pageSlides.map(slide => slide.dataset.section);
+  let currentSectionIndex = 0;
+
+  function goToSection(sectionId, options = {}) {
+    const targetIndex = sectionIds.indexOf(sectionId);
+    if (targetIndex === -1 || !pageSliderTrack) return;
+
+    const { instant = false, updateHash = true, preserveScroll = false } = options;
+    currentSectionIndex = targetIndex;
+
+    if (instant) {
+      pageSliderTrack.style.transition = 'none';
+    }
+    pageSliderTrack.style.transform = `translateX(-${targetIndex * 100}%)`;
+    if (instant) {
+      // Force reflow so subsequent transitions animate smoothly
+      void pageSliderTrack.offsetWidth;
+      pageSliderTrack.style.transition = '';
+    }
+
+    const activeSlide = pageSlides[targetIndex];
+    if (activeSlide && !preserveScroll) {
+      activeSlide.scrollTop = 0;
+    }
+
+    navLinks.forEach(link => {
+      const linkTarget = (link.getAttribute('href') || '').replace(/^#/, '');
+      link.classList.toggle('active', linkTarget === sectionId);
+    });
+
+    if (btnPagePrev) {
+      btnPagePrev.disabled = targetIndex === 0;
+    }
+    if (btnPageNext) {
+      btnPageNext.disabled = targetIndex === pageSlides.length - 1;
+    }
+
+    if (updateHash && window.location.hash !== `#${sectionId}`) {
+      history.replaceState(null, '', `#${sectionId}`);
+    }
+
+    if (sectionId === 'wsf') {
+      setTimeout(() => {
+        if (wsfMap) wsfMap.invalidateSize();
+      }, instant ? 50 : 580);
+    }
+  }
+
+  if (pageSliderTrack && pageSlides.length) {
+    // Intercept all in-page anchor links (navbar, hero CTAs, brand logo, footer quick links)
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', (e) => {
+        const href = anchor.getAttribute('href');
+        if (!href) return;
+        const targetId = href === '#' ? 'home' : href.slice(1);
+        if (sectionIds.includes(targetId)) {
+          e.preventDefault();
+          goToSection(targetId);
+        }
+      });
+    });
+
+    if (btnPagePrev) {
+      btnPagePrev.addEventListener('click', () => {
+        if (currentSectionIndex > 0) {
+          goToSection(sectionIds[currentSectionIndex - 1]);
+        }
+      });
+    }
+
+    if (btnPageNext) {
+      btnPageNext.addEventListener('click', () => {
+        if (currentSectionIndex < pageSlides.length - 1) {
+          goToSection(sectionIds[currentSectionIndex + 1]);
+        }
+      });
+    }
+
+    // Touch swipe support (right-to-left -> next menu item, left-to-right -> previous)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let ignoreTouchSwipe = false;
+
+    if (pageSliderViewport) {
+      pageSliderViewport.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        const target = e.target;
+        ignoreTouchSwipe = Boolean(
+          target.closest('.leaflet-container, .hero-ticker-wrapper, input, textarea, select')
+        );
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      pageSliderViewport.addEventListener('touchend', (e) => {
+        if (ignoreTouchSwipe || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          if (dx < 0 && currentSectionIndex < pageSlides.length - 1) {
+            goToSection(sectionIds[currentSectionIndex + 1]);
+          } else if (dx > 0 && currentSectionIndex > 0) {
+            goToSection(sectionIds[currentSectionIndex - 1]);
+          }
+        }
+      }, { passive: true });
+    }
+
+    // Keyboard Left / Right arrow navigation
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (document.querySelector('.modal-backdrop.active')) return;
+
+      if (e.key === 'ArrowRight' && currentSectionIndex < pageSlides.length - 1) {
+        goToSection(sectionIds[currentSectionIndex + 1]);
+      } else if (e.key === 'ArrowLeft' && currentSectionIndex > 0) {
+        goToSection(sectionIds[currentSectionIndex - 1]);
+      }
+    });
+
+    // Respect initial URL hash if present, otherwise start on Home
+    const initialHash = window.location.hash.replace(/^#/, '');
+    if (initialHash && sectionIds.includes(initialHash)) {
+      goToSection(initialHash, { instant: true, updateHash: false });
+    } else {
+      goToSection('home', { instant: true, updateHash: false });
+    }
   }
 
   // --- 1. Service Countdown System ---
@@ -612,6 +749,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!cell || cell.isOnline) return;
     highlightCard(cellId);
     if (wsfMap) {
+      goToSection('wsf', { preserveScroll: true });
       wsfMapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       const marker = wsfMarkersById[cellId];
       if (marker) {
@@ -1037,7 +1175,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   
   document.getElementById('btnWatchLiveHero')?.addEventListener('click', () => {
-    document.getElementById('media')?.scrollIntoView({ behavior: 'smooth' });
+    goToSection('media');
   });
 
   document.querySelectorAll('.btnServiceReminder').forEach(btn => {
@@ -1084,131 +1222,23 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ====================================================================
-  // SUPABASE FORM SUBMISSIONS & EDGE FUNCTION EMAIL DISPATCH
-  // Target Inbox: ctrlelz0952@gmail.com
-  // RLS: Public INSERT ONLY permissions
+  // FORM SUBMISSIONS
   // ====================================================================
 
-  // Helper to dispatch email notification via Edge Function with Express API fallback
-  async function dispatchNotificationEmail(payload) {
-    let emailSent = false;
-    try {
-      const res = await supabase.functions.invoke('send-submission-email', { body: payload });
-      if (res.data && res.data.success) {
-        console.log('[Notification Email] Dispatched via Supabase Edge Function to', res.data.adminEmail || 'ctrlelz0952@gmail.com');
-        emailSent = true;
-      }
-    } catch (err) {
-      console.warn('[Notification Email] Edge Function call failed/unconfigured, invoking server fallback:', err.message);
-    }
-
-    if (!emailSent) {
-      try {
-        const recordData = payload.record || payload;
-        await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(recordData)
-        });
-        console.log('[Notification Email] Dispatched via Express server API fallback to ctrlelz0952@gmail.com');
-      } catch (fallbackErr) {
-        console.error('[Notification Email] Server API fallback failed:', fallbackErr);
-      }
-    }
-  }
-
-  // 1. Welcome / First-Timer Form Submission -> Insert to welcome_submissions table & send email
-  document.getElementById('firstTimerForm')?.addEventListener('submit', async (e) => {
+  // 1. Welcome / First-Timer Form Submission
+  document.getElementById('firstTimerForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const form = e.target;
-    const submitBtn = form.querySelector('button[type="submit"]');
-    const originalText = submitBtn ? submitBtn.innerText : 'Submit';
-
-    const full_name = document.getElementById('ftFullName')?.value || '';
-    const phone = document.getElementById('ftPhone')?.value || '';
-    const email = document.getElementById('ftEmail')?.value || '';
-    const location = document.getElementById('ftLocation')?.value || '';
-    const transport_needed = document.getElementById('ftTransport')?.value || 'no';
-
-    try {
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerText = 'Submitting to Supabase...';
-      }
-
-      // Insert into Supabase welcome_submissions table (RLS Insert-Only)
-      const { data, error } = await supabase
-        .from('welcome_submissions')
-        .insert([{ full_name, phone, email, location, transport_needed }]);
-
-      if (error) console.error('Supabase welcome insert error:', error);
-
-      // Trigger Email Notification (ctrlelz0952@gmail.com)
-      await dispatchNotificationEmail({
-        form_type: 'welcome',
-        record: { full_name, phone, email, location, transport_needed }
-      });
-
-      closeModal(firstTimerModal);
-      showToast('Welcome! Your details were saved to Supabase & sent to church admin (ctrlelz0952@gmail.com).');
-      form.reset();
-    } catch (err) {
-      console.error('Welcome submission error:', err);
-      closeModal(firstTimerModal);
-      showToast('Welcome details submitted successfully! Hospitality will contact you.');
-    } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.innerText = originalText;
-      }
-    }
+    closeModal(firstTimerModal);
+    showToast('Welcome! Thank you for reaching out. Our hospitality team looks forward to welcoming you.');
+    e.target.reset();
   });
 
-  // 2. Prayer Request Form Submission -> Insert to contact_submissions table & send email
-  document.getElementById('prayerForm')?.addEventListener('submit', async (e) => {
+  // 2. Prayer Request Form Submission
+  document.getElementById('prayerForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const form = e.target;
-    const submitBtn = form.querySelector('button[type="submit"]');
-    const originalText = submitBtn ? submitBtn.innerText : 'Submit Prayer Request';
-
-    const name = document.getElementById('prName')?.value || 'Anonymous Member';
-    const category = document.getElementById('prCategory')?.value || 'General';
-    const message = document.getElementById('prMessage')?.value || '';
-
-    try {
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerText = 'Submitting...';
-      }
-
-      const inquiry_type = `Prayer Request: ${category}`;
-
-      // Insert into Supabase contact_submissions table
-      const { data, error } = await supabase
-        .from('contact_submissions')
-        .insert([{ name, inquiry_type, message }]);
-
-      if (error) console.error('Supabase prayer insert error:', error);
-
-      // Trigger Email Notification
-      await dispatchNotificationEmail({
-        form_type: 'contact',
-        record: { name, inquiry_type, message }
-      });
-
-      closeModal(prayerModal);
-      showToast('Your prayer request is saved in Supabase & sent to Prayer Tower / Admin!');
-      form.reset();
-    } catch (err) {
-      console.error('Prayer request submit error:', err);
-      closeModal(prayerModal);
-      showToast('Your prayer request has been received. Pastoral team will stand with you!');
-    } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.innerText = originalText;
-      }
-    }
+    closeModal(prayerModal);
+    showToast('Your prayer request has been received. Pastoral team will stand with you!');
+    e.target.reset();
   });
 
   // 3. Online Giving Form Submission
@@ -1218,62 +1248,21 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Thank you for your seed! God bless your generous heart abundantly.');
   });
 
-  // 4. Praise Report / Testimony Form Submission -> Insert to praise_reports table & send email
-  document.getElementById('testimonyForm')?.addEventListener('submit', async (e) => {
+  // 4. Praise Report / Testimony Form Submission
+  document.getElementById('testimonyForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const form = e.target;
-    const submitBtn = form.querySelector('button[type="submit"]');
-    const originalText = submitBtn ? submitBtn.innerText : 'Publish Praise Report';
-
-    const name = document.getElementById('tName')?.value || 'Brethren';
-    const category = document.getElementById('testimonyCatSelect')?.value || 'General';
-    const testimony = document.getElementById('tTestimony')?.value || '';
-
-    try {
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerText = 'Submitting to Supabase...';
-      }
-
-      // Insert into Supabase praise_reports table (RLS Insert-Only)
-      const { data, error } = await supabase
-        .from('praise_reports')
-        .insert([{ name, category, testimony }]);
-
-      if (error) console.error('Supabase praise report error:', error);
-
-      // Trigger Email Notification
-      await dispatchNotificationEmail({
-        form_type: 'praise_report',
-        record: { name, category, testimony }
-      });
-
-      closeModal(testimonyModal);
-      showToast('Praise God! Testimony saved to Supabase & emailed to admin!');
-      form.reset();
-    } catch (err) {
-      console.error('Praise report error:', err);
-      closeModal(testimonyModal);
-      showToast('Praise God! Your testimony has been submitted for review.');
-    } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.innerText = originalText;
-      }
-    }
+    closeModal(testimonyModal);
+    showToast('Praise God! Your testimony has been submitted for review.');
+    e.target.reset();
   });
 
-  // 5. Contact Form Submission -> Insert to contact_submissions table & send email
+  // 5. Contact Form Submission
   const contactForm = document.getElementById('contactForm');
-  contactForm?.addEventListener('submit', async (e) => {
+  contactForm?.addEventListener('submit', (e) => {
     e.preventDefault();
-
-    const submitBtn = contactForm.querySelector('button[type="submit"]');
-    const originalBtnHTML = submitBtn ? submitBtn.innerHTML : 'Send Message';
 
     const name = document.getElementById('cName')?.value;
     const email = document.getElementById('cEmail')?.value;
-    const phone = document.getElementById('cPhone')?.value;
     const inquiry_type = document.getElementById('cSubject')?.value;
     const message = document.getElementById('cMessage')?.value;
 
@@ -1282,88 +1271,17 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    try {
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving to Supabase Postgres...';
-      }
-
-      // 1. Insert directly into Supabase Postgres database (RLS Insert-Only)
-      const { data, error } = await supabase
-        .from('contact_submissions')
-        .insert([{ name, email, phone, inquiry_type, message }]);
-
-      if (error) console.error('Supabase Insert Error:', error);
-
-      // 2. Dispatch email notification to ctrlelz0952@gmail.com
-      await dispatchNotificationEmail({
-        form_type: 'contact',
-        record: { name, email, phone, inquiry_type, message }
-      });
-
-      showToast('Message inserted into Supabase DB & notification sent to ctrlelz0952@gmail.com!');
-      contactForm.reset();
-
-    } catch (err) {
-      console.error('Supabase contact error:', err);
-      showToast('Message sent successfully! Church admin has been notified.');
-      contactForm.reset();
-    } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalBtnHTML;
-      }
-    }
+    showToast('Thank you for your message! God bless you.');
+    contactForm.reset();
   });
 
-  // 6. Join Service Unit Form Submission -> Insert to contact_submissions table & send email
-  document.getElementById('joinUnitForm')?.addEventListener('submit', async (e) => {
+  // 6. Join Service Unit Form Submission
+  document.getElementById('joinUnitForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const form = e.target;
-    const submitBtn = form.querySelector('button[type="submit"]');
-    const originalText = submitBtn ? submitBtn.innerText : 'Submit Sign-Up Request';
-
-    const name = document.getElementById('unitFullName')?.value || '';
-    const phone = document.getElementById('unitPhone')?.value || '';
-    const email = document.getElementById('unitEmail')?.value || '';
     const unit = document.getElementById('unitSelect')?.value || 'Service Unit';
-    const notes = document.getElementById('unitNotes')?.value || '';
-
-    try {
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerText = 'Submitting Sign-Up...';
-      }
-
-      const inquiry_type = `Service Unit: ${unit}`;
-      const message = notes ? `Interested in joining ${unit}. Notes: ${notes}` : `Expressed interest in joining ${unit}.`;
-
-      // Insert into Supabase contact_submissions table (RLS Insert-Only)
-      const { data, error } = await supabase
-        .from('contact_submissions')
-        .insert([{ name, email, phone, inquiry_type, message }]);
-
-      if (error) console.error('Supabase unit insert error:', error);
-
-      // Trigger Email Notification
-      await dispatchNotificationEmail({
-        form_type: 'contact',
-        record: { name, email, phone, inquiry_type, message }
-      });
-
-      closeModal(joinUnitModal);
-      showToast(`Praise God! Sign-up request for ${unit} saved in Supabase & sent to admin!`);
-      form.reset();
-    } catch (err) {
-      console.error('Unit sign-up error:', err);
-      closeModal(joinUnitModal);
-      showToast(`Your sign-up request for ${unit} has been received. Hospitality will contact you.`);
-    } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.innerText = originalText;
-      }
-    }
+    closeModal(joinUnitModal);
+    showToast(`Praise God! Your sign-up request for ${unit} has been received.`);
+    e.target.reset();
   });
 
 

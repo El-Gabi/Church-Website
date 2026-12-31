@@ -16,17 +16,7 @@
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <!-- Supabase Environment Configuration -->
-  <script>
-    window.ENV = {
-      VITE_SUPABASE_URL: "https://fetsakxqsyjbyjkxjbdz.supabase.co",
-      VITE_SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZldHNha3hxc3lqYnlqa3hqYmR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyMjgzMDEsImV4cCI6MjEwNjgwNDMwMX0.dcu2dkkk7Y0IlkaRDMVczlBe4xBfIoCEqL0fP3Ijoos",
-      ADMIN_EMAIL: "ctrlelz0952@gmail.com"
-    };
-  </script>
-
-  <!-- Supabase JS Client SDK & Leaflet Map -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Leaflet Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="/style.css?v=7">
 </head>
@@ -83,6 +73,10 @@
     </div>
   </header>
 
+  <!-- Horizontal Menu Slider Viewport -->
+  <main class="page-slider-viewport" id="pageSliderViewport">
+    <div class="page-slider-track" id="pageSliderTrack">
+      <div class="page-slide" data-section="home">
   <!-- Hero Section -->
   <section class="hero-section" id="home">
     <!-- Slideshow Background Images -->
@@ -242,7 +236,9 @@
       </div>
     </div>
   </section>
+      </div>
 
+      <div class="page-slide" data-section="services">
   <!-- Service Schedules -->
   <section class="section-padding bg-dark-gradient" id="services">
     <div class="container">
@@ -325,7 +321,9 @@
       </div>
     </div>
   </section>
+      </div>
 
+      <div class="page-slide" data-section="about">
   <!-- About & Liberation Mandate Section -->
   <section class="section-padding bg-light" id="about">
     <div class="container">
@@ -405,7 +403,96 @@
       </div>
     </div>
   </section>
+      </div>
 
+      <div class="page-slide" data-section="giving">
+  <!-- Online Giving & Seed Portal -->
+  <section class="section-padding bg-dark" id="giving">
+    <div class="container">
+      <div class="section-header text-center">
+        <span class="sub-heading">KINGDOM ADVANCEMENT</span>
+        <h2 class="section-title">WAYS TO <span class="highlight-red">GIVE</span></h2>
+        <p class="section-desc">Honor the Lord with your substance. Every seed sowed into God's Kingdom unlocks covenant
+          blessings.</p>
+      </div>
+
+      <!-- Ministry Debit Card Notice -->
+      <div class="giving-debit-notice">
+        <i class="fa-solid fa-circle-info"></i>
+        <div>
+          <strong>THANK YOU FOR GIVING TO WMA – WCI.</strong>
+          <p>BASED ON THE TENET OF THE MINISTRY, WE DO ENCOURAGE YOUR ONLINE GIVING BE MADE THROUGH DEBIT CARD ONLY.</p>
+        </div>
+      </div>
+
+      <!-- 3 Ways To Give Cards Grid -->
+      <div class="ways-to-give-grid">
+        <!-- 1. IN CHURCH -->
+        <div class="give-card give-card-blue">
+          <div class="give-card-header">
+            <div class="give-card-title">
+              <h3>IN CHURCH</h3>
+            </div>
+            <div class="give-card-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+          </div>
+          <p class="give-card-desc">
+            During our services, an envelope will be available at the Ushering desk, please reach out to members of the
+            Ushering team for assistance.
+          </p>
+        </div>
+
+        <!-- 2. BY TEXT -->
+        <div class="give-card give-card-yellow" id="btnOpenTextToGiveModal" style="cursor: pointer;" role="button"
+          tabindex="0">
+          <div class="give-card-header">
+            <div class="give-card-title">
+              <h3>BY TEXT</h3>
+            </div>
+            <div class="give-card-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+          </div>
+          <p class="give-card-desc">
+            To start giving, text <strong>GIVE</strong> to <strong>07828589258</strong>
+          </p>
+          <a href="javascript:void(0)" class="link-red link-text-guide">&gt; Text to give guide</a>
+        </div>
+
+        <!-- 3. TITHE.LY APP -->
+        <div class="give-card give-card-green" id="btnOpenTithelyModal" style="cursor: pointer;" role="button"
+          tabindex="0">
+          <div class="give-card-header">
+            <div class="give-card-title">
+              <h3>TITHE.LY APP</h3>
+            </div>
+            <div class="give-card-icon"><i class="fa-solid fa-mobile-retro"></i></div>
+          </div>
+          <p class="give-card-desc">
+            Download <strong>Tithe.ly</strong> from your app store and give securely.
+          </p>
+          <a href="javascript:void(0)" class="link-green-guide">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> View Tithe.ly Guide &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Gift Aid Declaration Notice -->
+      <div class="gift-aid-box">
+        <h4><i class="fa-solid fa-shield-heart"></i> UK Gift Aid Declaration</h4>
+        <p>
+          By selecting “Claim Gift Aid” option I authorise WMA-WCI to reclaim tax from HM Revenue & Customs on all
+          donations I make today, in the future or have made in the past 4 years. I am a UK taxpayer and understand that
+          if I pay less Income Tax and/or Capital Gains Tax than the amount of Gift Aid claimed on all donations in that
+          tax year, I would be personally responsible to pay any difference. I am under no obligation to make further
+          donations and I can cancel this declaration at any time by contacting the church office – +44 (0) 7539 539 401
+          or
+          email: <a href="mailto:middlesbrough@winners-chapel.org.uk">middlesbrough@winners-chapel.org.uk</a>
+        </p>
+      </div>
+
+    </div>
+  </section>
+      </div>
+
+      <div class="page-slide" data-section="media">
   <!-- Media, Live Broadcast & Sermon Notes Section -->
   <section class="section-padding bg-dark" id="media">
     <div class="container">
@@ -571,7 +658,9 @@
 
     </div>
   </section>
+      </div>
 
+      <div class="page-slide" data-section="testimonies">
   <!-- Praise Reports & Testimonies Grid -->
   <section class="section-padding bg-dark-gradient" id="testimonies">
     <div class="container">
@@ -682,7 +771,9 @@
       </div>
     </div>
   </section>
+      </div>
 
+      <div class="page-slide" data-section="wsf">
   <!-- Winners Satellite Fellowship (WSF) Centre Locator -->
   <section class="section-padding bg-light" id="wsf">
     <div class="container">
@@ -1026,92 +1117,9 @@
       </div>
     </div>
   </section>
-
-  <!-- Online Giving & Seed Portal -->
-  <section class="section-padding bg-dark" id="giving">
-    <div class="container">
-      <div class="section-header text-center">
-        <span class="sub-heading">KINGDOM ADVANCEMENT</span>
-        <h2 class="section-title">WAYS TO <span class="highlight-red">GIVE</span></h2>
-        <p class="section-desc">Honor the Lord with your substance. Every seed sowed into God's Kingdom unlocks covenant
-          blessings.</p>
       </div>
 
-      <!-- Ministry Debit Card Notice -->
-      <div class="giving-debit-notice">
-        <i class="fa-solid fa-circle-info"></i>
-        <div>
-          <strong>THANK YOU FOR GIVING TO WMA – WCI.</strong>
-          <p>BASED ON THE TENET OF THE MINISTRY, WE DO ENCOURAGE YOUR ONLINE GIVING BE MADE THROUGH DEBIT CARD ONLY.</p>
-        </div>
-      </div>
-
-      <!-- 3 Ways To Give Cards Grid -->
-      <div class="ways-to-give-grid">
-        <!-- 1. IN CHURCH -->
-        <div class="give-card give-card-blue">
-          <div class="give-card-header">
-            <div class="give-card-title">
-              <h3>IN CHURCH</h3>
-            </div>
-            <div class="give-card-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
-          </div>
-          <p class="give-card-desc">
-            During our services, an envelope will be available at the Ushering desk, please reach out to members of the
-            Ushering team for assistance.
-          </p>
-        </div>
-
-        <!-- 2. BY TEXT -->
-        <div class="give-card give-card-yellow" id="btnOpenTextToGiveModal" style="cursor: pointer;" role="button"
-          tabindex="0">
-          <div class="give-card-header">
-            <div class="give-card-title">
-              <h3>BY TEXT</h3>
-            </div>
-            <div class="give-card-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
-          </div>
-          <p class="give-card-desc">
-            To start giving, text <strong>GIVE</strong> to <strong>07828589258</strong>
-          </p>
-          <a href="javascript:void(0)" class="link-red link-text-guide">&gt; Text to give guide</a>
-        </div>
-
-        <!-- 3. TITHE.LY APP -->
-        <div class="give-card give-card-green" id="btnOpenTithelyModal" style="cursor: pointer;" role="button"
-          tabindex="0">
-          <div class="give-card-header">
-            <div class="give-card-title">
-              <h3>TITHE.LY APP</h3>
-            </div>
-            <div class="give-card-icon"><i class="fa-solid fa-mobile-retro"></i></div>
-          </div>
-          <p class="give-card-desc">
-            Download <strong>Tithe.ly</strong> from your app store and give securely.
-          </p>
-          <a href="javascript:void(0)" class="link-green-guide">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> View Tithe.ly Guide &rarr;
-          </a>
-        </div>
-      </div>
-
-      <!-- Gift Aid Declaration Notice -->
-      <div class="gift-aid-box">
-        <h4><i class="fa-solid fa-shield-heart"></i> UK Gift Aid Declaration</h4>
-        <p>
-          By selecting “Claim Gift Aid” option I authorise WMA-WCI to reclaim tax from HM Revenue & Customs on all
-          donations I make today, in the future or have made in the past 4 years. I am a UK taxpayer and understand that
-          if I pay less Income Tax and/or Capital Gains Tax than the amount of Gift Aid claimed on all donations in that
-          tax year, I would be personally responsible to pay any difference. I am under no obligation to make further
-          donations and I can cancel this declaration at any time by contacting the church office – +44 (0) 7539 539 401
-          or
-          email: <a href="mailto:middlesbrough@winners-chapel.org.uk">middlesbrough@winners-chapel.org.uk</a>
-        </p>
-      </div>
-
-    </div>
-  </section>
-
+      <div class="page-slide" data-section="service-units">
   <!-- Service Units Section -->
   <section class="section-padding service-units-section" id="service-units">
     <div class="container">
@@ -1231,7 +1239,9 @@
       </div>
     </div>
   </section>
+      </div>
 
+      <div class="page-slide" data-section="contact">
   <!-- Location, Map & Contact -->
   <section class="section-padding bg-dark-gradient" id="contact">
     <div class="container">
@@ -1436,6 +1446,17 @@
       </div>
     </div>
   </footer>
+      </div>
+    </div>
+
+    <!-- Horizontal Swipe Navigation Arrows -->
+    <button type="button" class="page-nav-arrow page-nav-prev" id="btnPagePrev" aria-label="Previous Menu Section">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    <button type="button" class="page-nav-arrow page-nav-next" id="btnPageNext" aria-label="Next Menu Section">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+  </main>
 
   <!-- MODALS -->
 
@@ -1872,18 +1893,15 @@
           <li>Sending welcome packets and arranging Sunday church transport in Middlesbrough/Teesside.</li>
           <li>Processing voluntary online offerings, tithes, and UK Gift Aid claims.</li>
           <li>Publishing praise reports and testimonies with your consent.</li>
-          <li>Notifying authorized church administration at <strong>middlesbrough@winners-chapel.org.uk</strong>.</li>
         </ul>
 
-        <h4 style="color: #8b0000; margin-top: 15px;">3. Data Security & Row-Level Protection</h4>
-        <p>Your personal data is encrypted and stored in Supabase PostgreSQL database tables protected by Row-Level
-          Security (RLS). Public website visitors are strictly restricted to <em>Insert-Only</em> permissions and cannot
-          access, view, or export your personal data.</p>
+        <h4 style="color: #8b0000; margin-top: 15px;">3. Data Security</h4>
+        <p>We take appropriate technical and organizational measures to protect your personal information against
+          unauthorized access, alteration, disclosure, or destruction.</p>
 
         <h4 style="color: #8b0000; margin-top: 15px;">4. Third-Party Sharing</h4>
-        <p>We do not sell, rent, or trade your personal information. Data is only processed through secure
-          infrastructure providers required for church service operations (e.g. Supabase DB, Deno Edge Functions, and
-          Resend/Postmark email delivery APIs).</p>
+        <p>We do not sell, rent, or trade your personal information. Data is only processed through trusted service
+          providers required for church service operations.</p>
 
         <h4 style="color: #8b0000; margin-top: 15px;">5. Your GDPR Rights</h4>
         <p>Under UK GDPR and Data Protection regulations, you have the right to request access to your personal data,
