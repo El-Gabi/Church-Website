@@ -1094,6 +1094,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const tithelyModal = document.getElementById('tithelyModal');
   const textToGiveModal = document.getElementById('textToGiveModal');
   const privacyPolicyModal = document.getElementById('privacyPolicyModal');
+  const sendMessageModal = document.getElementById('sendMessageModal');
   const joinUnitModal = document.getElementById('joinUnitModal');
 
   function openModal(modal) {
@@ -1108,6 +1109,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnFirstTimerAbout')?.addEventListener('click', () => openModal(firstTimerModal));
   
   document.getElementById('btnPrayerHero')?.addEventListener('click', () => openModal(prayerModal));
+  document.getElementById('btnOpenSendMessageModal')?.addEventListener('click', () => openModal(sendMessageModal));
   
   document.getElementById('btnGivingNav')?.addEventListener('click', () => openModal(givingModal));
   document.getElementById('btnOpenGivingModal')?.addEventListener('click', () => openModal(givingModal));

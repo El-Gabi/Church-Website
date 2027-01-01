@@ -1285,7 +1285,14 @@
             </div>
           </div>
 
-          <div class="contact-item contact-item-bus">
+          <button type="button" id="btnOpenSendMessageModal" class="btn btn-primary btn-block contact-send-btn"><i
+              class="fa-solid fa-paper-plane"></i> Send Message</button>
+        </div>
+
+        <!-- Transportation & Parking -->
+        <div class="contact-form-card">
+          <div class="contact-item contact-item-bus"
+            style="padding: 0; border: none; background: transparent; margin-bottom: 0;">
             <div class="contact-icon"><i class="fa-solid fa-bus"></i></div>
             <div style="width: 100%;">
               <h4>Transportation & Parking</h4>
@@ -1333,58 +1340,6 @@
               </div>
             </div>
           </div>
-        </div>
-
-        <!-- Contact Form -->
-        <div class="contact-form-card">
-          <h3>Send Us a Message</h3>
-          <form id="contactForm">
-            <div class="form-group">
-              <label for="cName">Your Name</label>
-              <input type="text" id="cName" placeholder="e.g. John Smith" required>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="cEmail">Email Address</label>
-                <input type="email" id="cEmail" placeholder="name@example.com" required>
-              </div>
-              <div class="form-group">
-                <label for="cPhone">Phone Number</label>
-                <input type="tel" id="cPhone" placeholder="+44 7123 456789">
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="cSubject">Inquiry Type</label>
-              <select id="cSubject">
-                <option value="general">General Inquiry</option>
-                <option value="prayer">Prayer Request</option>
-                <option value="firsttimer">First Time Visitor</option>
-                <option value="counseling">Pastoral Counseling</option>
-                <option value="transport">Church Transportation</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="cMessage">Message</label>
-              <textarea id="cMessage" rows="4" placeholder="How can we serve you?" required></textarea>
-            </div>
-
-            <!-- Data Privacy Consent -->
-            <div class="form-group checkbox-group" style="margin: 12px 0;">
-              <label class="checkbox-label"
-                style="font-size: 0.85rem; color: #555; display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
-                <input type="checkbox" required style="margin-top: 3px;">
-                <span>I consent to Winners Chapel Middlesbrough processing my name, contact details, and message in
-                  accordance with our <a href="#" class="linkOpenPrivacy"
-                    style="color: #8b0000; text-decoration: underline;">Privacy Policy</a>.</span>
-              </label>
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-paper-plane"></i> Send
-              Message</button>
-          </form>
         </div>
       </div>
     </div>
@@ -1976,6 +1931,31 @@
         <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-paper-plane"></i> Submit Sign-Up
           Request</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: Send Message Embedded Google Form -->
+  <div class="modal-backdrop modal-backdrop-solid" id="sendMessageModal">
+    <div class="modal-card modal-card-google-form">
+      <button type="button" class="modal-close btnCloseModal" aria-label="Close modal">&times;</button>
+      <div class="modal-header text-center">
+        <span class="sub-heading-red">CONTACT US</span>
+        <h3>Send Us a Message</h3>
+        <p>Fill out the form below and our team will respond promptly.</p>
+      </div>
+      <div class="google-form-embed-wrapper">
+        <iframe
+          src="https://docs.google.com/forms/d/e/1FAIpQLSfXuu3ktOeAGsEqnaYDbVxaECKvxM-GCg-U2fXauzK6H5fBNQ/viewform?embedded=true"
+          width="100%" height="580" frameborder="0" marginheight="0" marginwidth="0"
+          title="Send Message Form" loading="lazy">Loading…</iframe>
+      </div>
+      <div style="text-align: center; margin-top: 12px;">
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSfXuu3ktOeAGsEqnaYDbVxaECKvxM-GCg-U2fXauzK6H5fBNQ/viewform?usp=publish-editor"
+          target="_blank" rel="noopener noreferrer"
+          style="font-size: 0.85rem; color: var(--primary-red); text-decoration: underline;">
+          Having trouble? Open form in a new tab <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        </a>
+      </div>
     </div>
   </div>
 
